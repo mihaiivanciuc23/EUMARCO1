@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+
+# Exclude sensitive areas
+Disallow: /dashboard
+Disallow: /api/
+Disallow: /messages
+Disallow: /settings
+Disallow: /auth/
+
+Sitemap: https://eumarco.com/sitemap.xml

@@ -1,0 +1,73 @@
+import type { Metadata } from "next";
+import Script from "next/script";
+import { Geist, Geist_Mono } from "next/font/google";
+import SmoothScroll from "@/components/SmoothScroll";
+import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
+import { AuthProvider } from "@/components/AuthProvider";
+import { LanguageProvider } from "@/components/LanguageProvider";
+import "./globals.css";
+
+import ClientLayoutWrapper from "@/components/ClientLayoutWrapper";
+
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL('https://eumarco.com'),
+  title: {
+    default: "Eumarco | Europe's Leading Strategic Business Marketplace",
+    template: "%s | Eumarco",
+  },
+  description: "Eumarco is the premier strategic marketplace in Europe for buying and selling businesses with 0% success commission. Connect with verified investors and established companies in a professional, discrete environment.",
+  alternates: {
+    canonical: '/',
+  },
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-W4LZ43BLLJ"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+
+            gtag('config', 'G-W4LZ43BLLJ');
+          `}
+        </Script>
+      </head>
+      <body
+        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-[#1a1442] text-white selection:bg-accent selection:text-white`}
+      >
+        <LanguageProvider>
+          <AuthProvider>
+            <SmoothScroll>
+              <Navbar />
+              <main className="min-h-screen pt-24">{children}</main>
+              <Footer />
+              <ClientLayoutWrapper />
+            </SmoothScroll>
+          </AuthProvider>
+        </LanguageProvider>
+      </body>
+    </html>
+  );
+}
