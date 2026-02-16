@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState, useRef, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
 import { useAuth } from '@/components/AuthProvider'
@@ -37,7 +37,7 @@ interface Message {
     is_read: boolean;
 }
 
-export default function MessagesPage() {
+function MessagesContent() {
     const { user } = useAuth()
     const { language } = useLanguage()
     const searchParams = useSearchParams()
@@ -346,5 +346,17 @@ export default function MessagesPage() {
                 )}
             </div>
         </main>
+    )
+}
+
+export default function MessagesPage() {
+    return (
+        <Suspense fallback={
+            <main className="min-h-screen pt-32 px-6 max-w-7xl mx-auto bg-transparent">
+                <ChatSkeleton />
+            </main>
+        }>
+            <MessagesContent />
+        </Suspense>
     )
 }

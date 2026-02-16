@@ -1,9 +1,9 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 
-export default function DashboardMessagesRedirect() {
+function MessagesRedirectContent() {
     const router = useRouter()
     const searchParams = useSearchParams()
 
@@ -13,4 +13,12 @@ export default function DashboardMessagesRedirect() {
     }, [router, searchParams])
 
     return null
+}
+
+export default function DashboardMessagesRedirect() {
+    return (
+        <Suspense fallback={null}>
+            <MessagesRedirectContent />
+        </Suspense>
+    )
 }
