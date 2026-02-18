@@ -138,20 +138,7 @@ function PricingTable({ pricing, onSelectPackage, isAuthenticated }: { pricing: 
 
     return (
         <div className="space-y-4">
-            {!isAuthenticated && (
-                <div className="flex items-center gap-4 p-6 bg-white/5 border border-white/10 rounded-2xl backdrop-blur-sm">
-                    <Lock className="text-white/60" size={32} />
-                    <div className="flex-1">
-                        <p className="text-white/80 font-medium">{t('packages.signInToView', language)}</p>
-                    </div>
-                    <Link
-                        href="/login"
-                        className="px-6 py-2.5 bg-gradient-to-r from-purple-500 to-blue-600 hover:from-purple-600 hover:to-blue-700 text-white font-semibold rounded-lg transition-all"
-                    >
-                        {t('packages.signIn', language)}
-                    </Link>
-                </div>
-            )}
+            {/* Removed lock message to allow price visibility for everyone */}
 
             {pricing.map((plan, index) => (
                 <motion.div
@@ -159,7 +146,13 @@ function PricingTable({ pricing, onSelectPackage, isAuthenticated }: { pricing: 
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.1, duration: 0.5 }}
-                    onClick={() => onSelectPackage(plan)}
+                    onClick={() => {
+                        if (!isAuthenticated) {
+                            window.location.href = '/login';
+                            return;
+                        }
+                        onSelectPackage(plan);
+                    }}
                     className={`p-6 rounded-2xl cursor-pointer hover:scale-[1.01] transition-all duration-300 ${plan.recommended ? `bg-white/10 border-2 border-purple-400/50 shadow-lg shadow-purple-500/10` : 'bg-white/5 border border-white/10'
                         } backdrop-blur-sm relative group`}
                 >

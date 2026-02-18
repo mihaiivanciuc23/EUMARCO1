@@ -122,6 +122,10 @@ export default function PublicListingsView({ listings }: PublicListingsViewProps
     }
 
     const handleViewDetails = async (listing: any) => {
+        if (!user) {
+            router.push('/register');
+            return;
+        }
         // Set selected listing immediately for better UX
         setSelectedListing(listing)
 
