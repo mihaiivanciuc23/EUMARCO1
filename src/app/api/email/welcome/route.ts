@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js'
 
 export async function POST(request: NextRequest) {
     try {
-        const { email, password } = await request.json()
+        const { email, password, language } = await request.json()
 
         if (!email) {
             return NextResponse.json(
@@ -41,10 +41,10 @@ export async function POST(request: NextRequest) {
         if (linkError) {
             console.error('Error generating link:', linkError)
             // Fallback to normal welcome email if link generation fails
-            await sendWelcomeEmail(email)
+            await sendWelcomeEmail(email, undefined, language)
         } else {
             const confirmationLink = data.properties.action_link
-            await sendWelcomeEmail(email, confirmationLink)
+            await sendWelcomeEmail(email, confirmationLink, language)
         }
 
         return NextResponse.json({ success: true })

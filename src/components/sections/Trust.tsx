@@ -1,38 +1,66 @@
 'use client'
 
 import { motion } from 'framer-motion'
-// Using placeholders for logos as text for now, but in real app would use Images
-const logos = [
-    "Global Tech", "Stark Industries", "Wayne Ent", "Cyberyne", "Umbrella Corp", "Massive Dynamic", "Aperture"
+import AnimatedNumber from '@/components/ui/AnimatedNumber'
+import { useLanguage } from '../LanguageProvider'
+import { t } from '@/lib/translations'
+
+const stats = [
+    { value: 500, suffix: '+', labelKey: 'trust.stat1' },
+    { value: 7, suffix: '', labelKey: 'trust.stat2' },
+    { value: 98, suffix: '%', labelKey: 'trust.stat3' },
+    { value: 50, prefix: '+', suffix: ' M', labelKey: 'trust.stat4' },
 ]
 
 export default function Trust() {
-    return (
-        <section className="py-20 border-y border-white/10 bg-transparent overflow-hidden relative">
-            {/* Subtle center glow */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-white/5 blur-[120px] pointer-events-none" />
+    const { language } = useLanguage()
 
-            <div className="flex relative z-10">
-                <motion.div
-                    animate={{ x: ["0%", "-50%"] }}
-                    transition={{
-                        x: {
-                            repeat: Infinity,
-                            repeatType: "loop",
-                            duration: 50,
-                            ease: "linear",
-                        },
-                    }}
-                    className="flex gap-24 whitespace-nowrap px-16"
-                >
-                    {[...logos, ...logos].map((logo, index) => (
-                        <div key={index} className="flex items-center justify-center">
-                            <span className="text-2xl font-black text-white/10 uppercase tracking-[0.3em] hover:text-white/30 transition-colors cursor-default select-none">
-                                {logo}
-                            </span>
-                        </div>
+    return (
+        <section style={{ backgroundColor: '#f4f4f2', borderTop: '1px solid #e8e8e4', borderBottom: '1px solid #e8e8e4' }}>
+            <div className="container mx-auto px-6" style={{ maxWidth: '1320px' }}>
+                <div className="grid grid-cols-2 md:grid-cols-4">
+                    {stats.map((stat, i) => (
+                        <motion.div
+                            key={i}
+                            initial={{ opacity: 0, y: 16 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.5, delay: i * 0.08 }}
+                            className="py-12 px-8 flex flex-col gap-2"
+                            style={{
+                                borderRight: i < stats.length - 1 ? '1px solid #e8e8e4' : 'none',
+                            }}
+                        >
+                            <div
+                                style={{
+                                    fontSize: 'clamp(2.5rem, 4vw, 4rem)',
+                                    fontWeight: 600,
+                                    letterSpacing: '-0.03em',
+                                    lineHeight: 1,
+                                    color: '#0f0f0e',
+                                }}
+                            >
+                                <AnimatedNumber
+                                    value={stat.value}
+                                    prefix={stat.prefix}
+                                    suffix={stat.suffix}
+                                    duration={1400}
+                                />
+                            </div>
+                            <div
+                                style={{
+                                    fontSize: '0.75rem',
+                                    fontWeight: 600,
+                                    textTransform: 'uppercase',
+                                    letterSpacing: '0.1em',
+                                    color: '#6b6b68',
+                                }}
+                            >
+                                {t(stat.labelKey, language)}
+                            </div>
+                        </motion.div>
                     ))}
-                </motion.div>
+                </div>
             </div>
         </section>
     )

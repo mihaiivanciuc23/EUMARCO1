@@ -1,42 +1,34 @@
 'use client'
 
 import { useState } from 'react'
-
 import PageHeader from '@/components/layout/PageHeader'
 import { useLanguage } from '@/components/LanguageProvider'
 import { t } from '@/lib/translations'
 import { motion } from 'framer-motion'
-import { Mail, Phone, MapPin, Send, MessageCircle } from 'lucide-react'
+import { Mail, Phone, MapPin, Send, MessageCircle, ArrowRight } from 'lucide-react'
+
+import Image from 'next/image'
 
 export default function ContactPage() {
     const { language } = useLanguage()
     const [submitting, setSubmitting] = useState(false)
     const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle')
-    const [formData, setFormData] = useState({
-        name: '',
-        email: '',
-        phone: '',
-        message: ''
-    })
+    const [formData, setFormData] = useState({ name: '', email: '', phone: '', message: '' })
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
         setSubmitting(true)
         setStatus('idle')
-
         try {
             const res = await fetch('/api/contact', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(formData)
+                body: JSON.stringify(formData),
             })
-
             if (!res.ok) throw new Error('Failed to send message')
-
             setStatus('success')
             setFormData({ name: '', email: '', phone: '', message: '' })
-        } catch (error) {
-            console.error(error)
+        } catch {
             setStatus('error')
         } finally {
             setSubmitting(false)
@@ -47,183 +39,228 @@ export default function ContactPage() {
         setFormData({ ...formData, [e.target.name]: e.target.value })
     }
 
-    return (
-        <div className="min-h-screen bg-gradient-to-br from-[#1a1442] via-[#2d1b69] to-[#4a5fd9] relative overflow-hidden">
-            {/* Animated Background Orbs */}
-            <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                <motion.div
-                    className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-500/20 rounded-full blur-[100px]"
-                    animate={{
-                        scale: [1, 1.2, 1],
-                        rotate: [0, 180, 360],
-                    }}
-                    transition={{
-                        duration: 15,
-                        repeat: Infinity,
-                        ease: "linear"
-                    }}
-                />
-                <motion.div
-                    className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-cyan-500/20 rounded-full blur-[100px]"
-                    animate={{
-                        scale: [1, 1.3, 1],
-                        rotate: [360, 180, 0],
-                    }}
-                    transition={{
-                        duration: 20,
-                        repeat: Infinity,
-                        ease: "linear"
-                    }}
-                />
-            </div>
+    const contactItems = [
+        { href: 'mailto:office@eumarco.com', icon: Mail, label: t('contact.email', language), value: 'office@eumarco.com', color: '#0050e6' },
+        { href: 'tel:+491625914470', icon: Phone, label: t('contact.phone', language), value: '+49 162 5914470', color: '#1a8a5a' },
+        { href: undefined, icon: MapPin, label: t('contact.location', language), value: 'Europe-wide', color: '#6b6b68' },
+        { href: `https://wa.me/4915562592212?text=${encodeURIComponent(t('whatsapp.greeting', language))}`, icon: MessageCircle, label: 'WhatsApp', value: '+49 15562 592212', color: '#1a8a5a', external: true },
+    ]
 
+    const inputStyle: React.CSSProperties = {
+        width: '100%',
+        padding: '0.75rem 1rem',
+        fontSize: '0.9375rem',
+        color: '#0f0f0e',
+        backgroundColor: '#fafaf8',
+        border: '1px solid #e8e8e4',
+        borderRadius: '6px',
+        outline: 'none',
+        transition: 'border-color 200ms',
+    }
+
+    const labelStyle: React.CSSProperties = {
+        display: 'block',
+        fontSize: '0.6875rem',
+        fontWeight: 700,
+        textTransform: 'uppercase',
+        letterSpacing: '0.1em',
+        color: '#6b6b68',
+        marginBottom: '0.5rem',
+    }
+
+    return (
+        <div style={{ minHeight: '100vh', backgroundColor: '#fafaf8' }}>
             <PageHeader
                 title={t('contact.title', language)}
                 accentText={t('nav.contact', language)}
                 description={t('contact.subtitle', language)}
-            />
+            >
+                <div className="flex flex-col items-center lg:items-end text-center lg:text-right">
+                    <div
+                        className="relative w-32 h-32 lg:w-40 lg:h-40 rounded-2xl overflow-hidden mb-4 shadow-xl"
+                        style={{ border: '4px solid #ffffff' }}
+                    >
+                        <Image
+                            src="/images/ceo-andrei.jpg"
+                            alt="Andrei - CEO Eumarco"
+                            fill
+                            className="object-cover"
+                        />
+                    </div>
+                    <div>
+                        <div style={{ fontWeight: 700, fontSize: '1.25rem', color: '#0f0f0e', marginBottom: '0.25rem' }}>ANDREI</div>
+                        <div style={{ fontSize: '0.8125rem', color: '#6b6b68', fontWeight: 500, maxWidth: '24ch', lineHeight: 1.4 }}>
+                            {t('contact.ceoRole', language)}
+                        </div>
+                    </div>
+                </div>
+            </PageHeader>
 
-            <section className="pb-24 px-6 container mx-auto relative z-10">
-                <div className="max-w-5xl mx-auto">
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
-                        {/* Contact Info Cards */}
-                        <motion.a
-                            href="mailto:office@eumarco.com"
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            className="backdrop-blur-xl bg-white/10 p-8 rounded-3xl border border-white/20 shadow-2xl text-center hover:bg-blue-500/20 hover:border-blue-400/50 transition-all duration-300 cursor-pointer group"
-                        >
-                            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center mx-auto mb-4 shadow-xl group-hover:scale-110 transition-transform">
-                                <Mail className="text-white" size={28} />
-                            </div>
-                            <h3 className="text-white font-bold text-lg mb-2">{t('contact.email', language)}</h3>
-                            <p className="text-white/70">office@eumarco.com</p>
-                        </motion.a>
+            <section className="py-20 px-6">
+                <div className="container mx-auto" style={{ maxWidth: '1320px' }}>
+                    {/* Contact method cards */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px mb-16" style={{ backgroundColor: '#e8e8e4' }}>
+                        {contactItems.map(({ href, icon: Icon, label, value, color, external }, i) => {
+                            const content = (
+                                <>
+                                    <div className="mb-4" style={{ color }}>
+                                        <Icon size={22} strokeWidth={1.5} />
+                                    </div>
+                                    <div className="label mb-1">{label}</div>
+                                    <div style={{ fontWeight: 600, color: '#0f0f0e', fontSize: '0.9375rem' }}>{value}</div>
+                                </>
+                            )
 
-                        <motion.a
-                            href="tel:+491625914470"
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.1 }}
-                            className="backdrop-blur-xl bg-white/10 p-8 rounded-3xl border border-white/20 shadow-2xl text-center hover:bg-purple-500/20 hover:border-purple-400/50 transition-all duration-300 cursor-pointer group"
-                        >
-                            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center mx-auto mb-4 shadow-xl group-hover:scale-110 transition-transform">
-                                <Phone className="text-white" size={28} />
-                            </div>
-                            <h3 className="text-white font-bold text-lg mb-2">{t('contact.phone', language)}</h3>
-                            <p className="text-white/70">+49 162 5914470</p>
-                        </motion.a>
+                            const sharedStyle: React.CSSProperties = {
+                                backgroundColor: '#ffffff',
+                                padding: '2rem',
+                                display: 'block',
+                                transition: 'background-color 200ms',
+                                cursor: href ? 'pointer' : 'default',
+                            }
 
-                        <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.2 }}
-                            className="backdrop-blur-xl bg-white/10 p-8 rounded-3xl border border-white/20 shadow-2xl text-center"
-                        >
-                            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center mx-auto mb-4 shadow-xl">
-                                <MapPin className="text-white" size={28} />
-                            </div>
-                            <h3 className="text-white font-bold text-lg mb-2">{t('contact.location', language)}</h3>
-                            <p className="text-white/70">Europe-wide</p>
-                        </motion.div>
-
-                        {/* WhatsApp Card */}
-                        <motion.a
-                            href="https://wa.me/491625914470"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.3 }}
-                            className="backdrop-blur-xl bg-white/10 p-8 rounded-3xl border border-white/20 shadow-2xl text-center hover:bg-green-500/20 hover:border-green-400/50 transition-all duration-300 cursor-pointer group"
-                        >
-                            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-green-500 to-green-600 flex items-center justify-center mx-auto mb-4 shadow-xl group-hover:scale-110 transition-transform">
-                                <MessageCircle className="text-white" size={28} />
-                            </div>
-                            <h3 className="text-white font-bold text-lg mb-2">{t('contact.whatsapp', language)}</h3>
-                            <p className="text-white/70">+49 162 5914470</p>
-                        </motion.a>
+                            if (href) {
+                                return (
+                                    <motion.a
+                                        key={i}
+                                        href={href}
+                                        target={external ? '_blank' : undefined}
+                                        rel={external ? 'noopener noreferrer' : undefined}
+                                        initial={{ opacity: 0, y: 16 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        transition={{ delay: i * 0.07, duration: 0.4 }}
+                                        style={sharedStyle}
+                                        onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#fafaf8')}
+                                        onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#ffffff')}
+                                    >
+                                        {content}
+                                    </motion.a>
+                                )
+                            }
+                            return (
+                                <motion.div
+                                    key={i}
+                                    initial={{ opacity: 0, y: 16 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ delay: i * 0.07, duration: 0.4 }}
+                                    style={sharedStyle}
+                                >
+                                    {content}
+                                </motion.div>
+                            )
+                        })}
                     </div>
 
-                    {/* Contact Form */}
-                    <motion.div
-                        initial={{ opacity: 0, y: 30 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.3 }}
-                        className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-[40px] p-12 shadow-[0_50px_100px_-20px_rgba(0,0,0,0.5)]"
-                    >
-                        <h2 className="text-3xl font-black text-white mb-8 text-center">{t('contact.subtitle', language).split('.')[0]}</h2>
+                    {/* Contact form */}
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
+                        {/* Left — explainer */}
+                        <motion.div
+                            className="lg:col-span-4"
+                            initial={{ opacity: 0, y: 20 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.5 }}
+                        >
+                            <span className="label mb-5 inline-block">{t('nav.contact', language)}</span>
+                            <h2 style={{ fontSize: '1.75rem', fontWeight: 700, letterSpacing: '-0.02em', color: '#0f0f0e', lineHeight: 1.2, marginBottom: '1.25rem' }}>
+                                {t('contact.subtitle', language).split('.')[0]}
+                            </h2>
+                            <p style={{ color: '#6b6b68', lineHeight: 1.7, fontSize: '0.9375rem', marginBottom: '2rem' }}>
+                                {t('contact.subtitle', language)}
+                            </p>
+                        </motion.div>
 
-                        <form onSubmit={handleSubmit} className="space-y-6">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {/* Right — form */}
+                        <motion.div
+                            className="lg:col-span-8"
+                            initial={{ opacity: 0, y: 20 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.5, delay: 0.1 }}
+                            style={{
+                                backgroundColor: '#ffffff',
+                                border: '1px solid #e8e8e4',
+                                borderRadius: '6px',
+                                padding: '2.5rem',
+                            }}
+                        >
+                            <form onSubmit={handleSubmit} className="space-y-5">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                    <div>
+                                        <label style={labelStyle}>{t('contact.name', language)} *</label>
+                                        <input
+                                            type="text" name="name" value={formData.name}
+                                            onChange={handleChange} required
+                                            style={inputStyle} placeholder={t('contact.namePlaceholder', language)}
+                                            onFocus={e => (e.currentTarget.style.borderColor = '#0050e6')}
+                                            onBlur={e => (e.currentTarget.style.borderColor = '#e8e8e4')}
+                                        />
+                                    </div>
+                                    <div>
+                                        <label style={labelStyle}>{t('auth.email', language)} *</label>
+                                        <input
+                                            type="email" name="email" value={formData.email}
+                                            onChange={handleChange} required
+                                            style={inputStyle} placeholder={t('auth.emailPlaceholder', language)}
+                                            onFocus={e => (e.currentTarget.style.borderColor = '#0050e6')}
+                                            onBlur={e => (e.currentTarget.style.borderColor = '#e8e8e4')}
+                                        />
+                                    </div>
+                                </div>
+
                                 <div>
-                                    <label className="block text-white/80 font-bold mb-2">{t('contact.name', language)} *</label>
+                                    <label style={labelStyle}>{t('contact.phone', language)} *</label>
                                     <input
-                                        type="text"
-                                        name="name"
-                                        value={formData.name}
-                                        onChange={handleChange}
-                                        required
-                                        className="w-full px-6 py-4 rounded-2xl backdrop-blur-xl bg-white/10 border border-white/20 text-white placeholder-white/40 focus:outline-none focus:border-cyan-400 transition-colors"
-                                        placeholder={t('contact.namePlaceholder', language)}
+                                        type="tel" name="phone" value={formData.phone}
+                                        onChange={handleChange} required
+                                        style={inputStyle} placeholder="+49 162 5914470"
+                                        onFocus={e => (e.currentTarget.style.borderColor = '#0050e6')}
+                                        onBlur={e => (e.currentTarget.style.borderColor = '#e8e8e4')}
                                     />
                                 </div>
+
                                 <div>
-                                    <label className="block text-white/80 font-bold mb-2">{t('auth.email', language)} *</label>
-                                    <input
-                                        type="email"
-                                        name="email"
-                                        value={formData.email}
-                                        onChange={handleChange}
-                                        required
-                                        className="w-full px-6 py-4 rounded-2xl backdrop-blur-xl bg-white/10 border border-white/20 text-white placeholder-white/40 focus:outline-none focus:border-cyan-400 transition-colors"
-                                        placeholder={t('auth.emailPlaceholder', language)}
+                                    <label style={labelStyle}>{t('contact.message', language)} *</label>
+                                    <textarea
+                                        name="message" value={formData.message}
+                                        onChange={handleChange} required rows={5}
+                                        style={{ ...inputStyle, resize: 'none' }}
+                                        placeholder={t('contact.messagePlaceholder', language)}
+                                        onFocus={e => (e.currentTarget.style.borderColor = '#0050e6')}
+                                        onBlur={e => (e.currentTarget.style.borderColor = '#e8e8e4')}
                                     />
                                 </div>
-                            </div>
 
-                            <div>
-                                <label className="block text-white/80 font-bold mb-2">{t('contact.phone', language)} *</label>
-                                <input
-                                    type="tel"
-                                    name="phone"
-                                    value={formData.phone}
-                                    onChange={handleChange}
-                                    required
-                                    className="w-full px-6 py-4 rounded-2xl backdrop-blur-xl bg-white/10 border border-white/20 text-white placeholder-white/40 focus:outline-none focus:border-cyan-400 transition-colors"
-                                    placeholder="+49 162 5914470"
-                                />
-                            </div>
+                                {/* Status messages */}
+                                {status === 'success' && (
+                                    <p
+                                        className="text-sm font-semibold py-3 px-4 text-center"
+                                        style={{ backgroundColor: '#f0fff4', border: '1px solid #bbf7d0', borderRadius: '4px', color: '#1a8a5a' }}
+                                    >
+                                        {t('contact.successMsg', language) || 'Message sent! We\'ll reply soon.'}
+                                    </p>
+                                )}
+                                {status === 'error' && (
+                                    <p
+                                        className="text-sm font-semibold py-3 px-4 text-center"
+                                        style={{ backgroundColor: '#fff5f5', border: '1px solid #fecaca', borderRadius: '4px', color: '#d32f2f' }}
+                                    >
+                                        {t('contact.errorMsg', language) || 'Failed to send. Try again.'}
+                                    </p>
+                                )}
 
-                            <div>
-                                <label className="block text-white/80 font-bold mb-2">{t('contact.message', language)} *</label>
-                                <textarea
-                                    name="message"
-                                    value={formData.message}
-                                    onChange={handleChange}
-                                    required
-                                    rows={6}
-                                    className="w-full px-6 py-4 rounded-2xl backdrop-blur-xl bg-white/10 border border-white/20 text-white placeholder-white/40 focus:outline-none focus:border-cyan-400 transition-colors resize-none"
-                                    placeholder={t('contact.messagePlaceholder', language)}
-                                />
-                            </div>
-
-                            <button
-                                type="submit"
-                                disabled={submitting}
-                                className="w-full py-5 rounded-full bg-gradient-to-r from-cyan-500 to-purple-600 text-white font-black text-lg shadow-2xl hover:scale-105 transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
-                            >
-                                {submitting ? 'Sending...' : t('contact.send', language)} <Send size={20} />
-                            </button>
-
-                            {status === 'success' && (
-                                <p className="text-green-400 text-center font-bold">Message sent successfully! We'll get back to you soon.</p>
-                            )}
-                            {status === 'error' && (
-                                <p className="text-red-400 text-center font-bold">Failed to send message. Please try again.</p>
-                            )}
-                        </form>
-                    </motion.div>
+                                <button
+                                    type="submit"
+                                    disabled={submitting}
+                                    className="group btn btn-primary w-full justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                                    style={{ height: 52 }}
+                                >
+                                    <Send size={16} />
+                                    {submitting ? '...' : t('contact.send', language)}
+                                </button>
+                            </form>
+                        </motion.div>
+                    </div>
                 </div>
             </section>
         </div>

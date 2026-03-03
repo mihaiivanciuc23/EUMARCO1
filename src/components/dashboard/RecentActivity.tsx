@@ -169,6 +169,36 @@ export default function RecentActivity() {
         }
 
         fetchActivity()
+
+        // Set up real-time subscriptions
+        const listingsChannel = supabase.channel('public:listings_activity')
+            .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'listings' }, () => {
+                fetchActivity()
+            })
+            .subscribe()
+
+        const conversationsChannel = supabase.channel('public:conversations_activity')
+            .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'conversations' }, () => {
+                fetchActivity()
+            })
+            .subscribe()
+
+        let profilesChannel: any = null
+        if (isAdmin) {
+            profilesChannel = supabase.channel('public:profiles_activity')
+                .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'profiles' }, () => {
+                    fetchActivity()
+                })
+                .subscribe()
+        }
+
+        return () => {
+            supabase.removeChannel(listingsChannel)
+            supabase.removeChannel(conversationsChannel)
+            if (profilesChannel) {
+                supabase.removeChannel(profilesChannel)
+            }
+        }
     }, [user, isAdmin, adminLoading, language])
 
     if (loading) {

@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Plus, LayoutGrid, List as ListIcon, Loader2 } from 'lucide-react'
+import { Plus, LayoutGrid, List as ListIcon, Loader2, Edit } from 'lucide-react'
 import ListingsTable from '@/components/dashboard/listings/ListingsTable'
 import AddListingModal from '@/components/dashboard/listings/AddListingModal'
 import { DashboardListing, ListingFormData } from '@/types/dashboard'
@@ -10,19 +10,24 @@ import { createClient } from '@/utils/supabase/client'
 import { useAuth } from '@/components/AuthProvider'
 import { TableRowSkeleton } from '@/components/ui/Skeleton'
 import { useAdmin } from '@/hooks/useAdmin'
+import { useLanguage } from '@/components/LanguageProvider'
 
 const supabase = createClient()
 
 export default function DashboardListingsPage() {
     const { user } = useAuth()
     const { isAdmin, loading: adminLoading } = useAdmin()
+    const { language } = useLanguage()
     const [listings, setListings] = useState<DashboardListing[]>([])
     const [loading, setLoading] = useState(true)
     const [isAddModalOpen, setIsAddModalOpen] = useState(false)
     const [editingListing, setEditingListing] = useState<DashboardListing | null>(null)
     const [viewMode, setViewMode] = useState<'my-listings' | 'all-listings'>('my-listings')
     const [isBuyerOnly, setIsBuyerOnly] = useState(false)
+    const [hasSellerAccess, setHasSellerAccess] = useState(false)
+    const [hasBuyerAccess, setHasBuyerAccess] = useState(false)
     const [hasSellerAddon, setHasSellerAddon] = useState(false)
+    const [modalCategory, setModalCategory] = useState<'companies' | 'investors'>('companies')
     const [checkingRole, setCheckingRole] = useState(true)
 
     useEffect(() => {
@@ -48,8 +53,14 @@ export default function DashboardListingsPage() {
             if (data && data.length > 0) {
                 const hasSeller = data.some(s => s.package_id.includes('seller') || s.package_id.includes('franchise') || s.has_seller_addon)
                 const hasBuyer = data.some(s => s.package_id.includes('buyer'))
+                setHasSellerAccess(hasSeller)
+                setHasBuyerAccess(hasBuyer)
                 setHasSellerAddon(data.some(s => s.has_seller_addon))
                 setIsBuyerOnly(hasBuyer && !hasSeller)
+            } else if (data?.length === 0 && !isAdmin) {
+                // Failsafe: if no active sub, assume basic free seller access if that's the default, but let's restrict to safe values
+                setHasSellerAccess(true) // Free users are sellers
+                setHasBuyerAccess(false)
             }
             setCheckingRole(false)
         }
@@ -106,6 +117,7 @@ export default function DashboardListingsPage() {
                 price: l.price,
                 location: l.location,
                 industry: l.industry,
+                category: l.category,
                 status: l.status,
                 is_verified: l.is_verified,
                 company_name: l.company_name,
@@ -174,6 +186,13 @@ export default function DashboardListingsPage() {
     const handleEditSubmit = async (data: ListingFormData) => {
         if (!editingListing) return
 
+        console.log('[Edit] Submitting data:', {
+            years_in_business: data.years_in_business,
+            employees: data.employees,
+            years_parsed: data.years_in_business ? parseInt(data.years_in_business.toString().replace('range', ''), 10) : null,
+            employees_parsed: data.employees ? parseInt(data.employees.toString().replace('range', ''), 10) : null,
+        })
+
         const { error } = await supabase
             .from('listings')
             .update({
@@ -185,10 +204,14 @@ export default function DashboardListingsPage() {
                 category: data.category,
                 company_name: data.company_name,
                 cui: data.cui,
-                years_in_business: data.years_in_business ? parseInt(data.years_in_business) : null,
+                years_in_business: data.category === 'investors' && data.years_in_business?.startsWith('range')
+                    ? parseInt(data.years_in_business.replace('range', ''), 10)
+                    : (data.years_in_business ? parseInt(data.years_in_business.toString(), 10) : null),
                 revenue_annual: data.revenue_annual,
                 ebitda: data.ebitda,
-                employees: data.employees ? parseInt(data.employees) : null,
+                employees: data.category === 'investors' && data.employees?.startsWith('range')
+                    ? parseInt(data.employees.replace('range', ''), 10)
+                    : (data.employees ? parseInt(data.employees.toString(), 10) : null),
                 image_url: data.image,
                 gallery_urls: data.gallery_urls,
                 verification_document_urls: data.verification_document_urls
@@ -232,23 +255,48 @@ export default function DashboardListingsPage() {
                     <h1 className="text-2xl font-bold text-gray-900">Listings</h1>
                     <p className="text-gray-500">You have {listings.length} listings registered.</p>
                 </div>
-                {!isBuyerOnly && !checkingRole && (
-                    <div className="flex flex-col items-end gap-1">
-                        <button
-                            onClick={() => setIsAddModalOpen(true)}
-                            disabled={!isAdmin && listings.length >= 1}
-                            className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors shadow-lg w-fit ${!isAdmin && listings.length >= 1
-                                ? 'bg-gray-300 text-gray-500 cursor-not-allowed shadow-none'
-                                : 'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-600/20'
-                                }`}
-                        >
-                            <Plus size={20} />
-                            Add New Listing
-                        </button>
-                        {!isAdmin && listings.length >= 1 && (
-                            <p className="text-xs text-red-500 font-medium">
-                                Listing limit reached (Max 1).
-                            </p>
+                {!checkingRole && (
+                    <div className="flex flex-col items-end gap-2 sm:flex-row sm:items-center">
+                        {/* SELLER BUTTON */}
+                        {(hasSellerAccess || isAdmin) && (
+                            <div className="flex flex-col items-end gap-1">
+                                <button
+                                    onClick={() => {
+                                        const sellerListings = listings.filter(l => l.category !== 'investors')
+                                        setModalCategory('companies')
+                                        if (!isAdmin && sellerListings.length >= 1) {
+                                            openEditModal(sellerListings[0])
+                                        } else {
+                                            setIsAddModalOpen(true)
+                                        }
+                                    }}
+                                    className="flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors shadow-lg w-fit bg-blue-600 hover:bg-blue-700 text-white shadow-blue-600/20"
+                                >
+                                    {(!isAdmin && listings.filter(l => l.category !== 'investors').length >= 1) ? <Edit size={20} /> : <Plus size={20} />}
+                                    {(!isAdmin && listings.filter(l => l.category !== 'investors').length >= 1) ? t('addListingModal.editListing', language) : t('dashboardListings.insertAdPublish', language)}
+                                </button>
+                            </div>
+                        )}
+
+                        {/* INVESTOR BUTTON */}
+                        {(hasBuyerAccess || isAdmin || hasSellerAddon) && (
+                            <div className="flex flex-col items-end gap-1">
+                                <button
+                                    onClick={() => {
+                                        const investorListings = listings.filter(l => l.category === 'investors')
+                                        setModalCategory('investors')
+                                        if (!isAdmin && investorListings.length >= 1) {
+                                            openEditModal(investorListings[0])
+                                        } else {
+                                            setIsAddModalOpen(true)
+                                        }
+                                    }}
+                                    className="flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors shadow-lg w-fit bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/20"
+                                >
+                                    {(!isAdmin && listings.filter(l => l.category === 'investors').length >= 1) ? <Edit size={20} /> : <Plus size={20} />}
+                                    {(!isAdmin && listings.filter(l => l.category === 'investors').length >= 1) ? t('addListingModal.editListing', language) : 'Add Investor Listing'}
+                                </button>
+                            </div>
                         )}
                     </div>
                 )}
@@ -322,7 +370,7 @@ export default function DashboardListingsPage() {
                     price: editingListing.price,
                     location: editingListing.location,
                     industry: editingListing.industry,
-                    category: 'Business for Sale', // Default or fetch if available in dashboard listing type
+                    category: editingListing.category || 'companies',
                     company_name: editingListing.company_name,
                     cui: editingListing.cui,
                     years_in_business: editingListing.years_in_business?.toString(),
@@ -335,6 +383,7 @@ export default function DashboardListingsPage() {
                 } : undefined}
                 isEditing={!!editingListing}
                 hasSellerAddon={hasSellerAddon}
+                defaultCategory={modalCategory}
             />
         </div>
     )

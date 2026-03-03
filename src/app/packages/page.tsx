@@ -2,7 +2,7 @@
 
 import PageHeader from '@/components/layout/PageHeader'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Check, Sparkles, Shield, Zap, Lock, ShoppingCart } from 'lucide-react'
+import { Check, Sparkles, Shield, Zap, ShoppingCart, ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import { useAuth } from '@/components/AuthProvider'
 import { useLanguage } from '@/components/LanguageProvider'
@@ -11,103 +11,18 @@ import { useState } from 'react'
 import { createClient } from '@/utils/supabase/client'
 
 const sellerPricing = [
-    {
-        id: "seller-premium",
-        name: "PREMIUM",
-        months: 6,
-        listingsCount: 1,
-        listingType: "listing",
-        price: "450€",
-        priceValue: 450,
-        recommended: false,
-        benefitsKeys: ["sellerPremium.b1", "sellerPremium.b2", "sellerPremium.b3", "sellerPremium.b4", "sellerPremium.b5"]
-    },
-    {
-        id: "seller-pro",
-        name: "PRO",
-        months: 3,
-        listingsCount: 1,
-        listingType: "listing",
-        price: "250€",
-        priceValue: 250,
-        recommended: true,
-        benefitsKeys: ["sellerPro.b1", "sellerPro.b2", "sellerPro.b3", "sellerPro.b4", "sellerPro.b5"]
-    },
-    {
-        id: "seller-standard",
-        name: "STANDARD",
-        months: 1,
-        listingsCount: 1,
-        listingType: "listing",
-        price: "100€",
-        priceValue: 100,
-        recommended: false,
-        benefitsKeys: ["sellerStandard.b1", "sellerStandard.b2", "sellerStandard.b3", "sellerStandard.b4", "sellerStandard.b5"]
-    }
+    { id: "seller-premium", name: "PREMIUM", months: 6, listingsCount: 1, listingType: "listing", price: "450€", priceValue: 450, recommended: false, benefitsKeys: ["sellerPremium.b1", "sellerPremium.b2", "sellerPremium.b3", "sellerPremium.b4", "sellerPremium.b5"] },
+    { id: "seller-pro", name: "PRO", months: 3, listingsCount: 1, listingType: "listing", price: "250€", priceValue: 250, recommended: true, benefitsKeys: ["sellerPro.b1", "sellerPro.b2", "sellerPro.b3", "sellerPro.b4", "sellerPro.b5"] },
+    { id: "seller-standard", name: "STANDARD", months: 1, listingsCount: 1, listingType: "listing", price: "100€", priceValue: 100, recommended: false, benefitsKeys: ["sellerStandard.b1", "sellerStandard.b2", "sellerStandard.b3", "sellerStandard.b4", "sellerStandard.b5"] },
 ]
-
 const buyerPricing = [
-    {
-        id: "buyer-premium",
-        name: "PREMIUM",
-        months: 6,
-        listingsCount: 0,
-        listingType: "listing",
-        price: "500€",
-        priceValue: 500,
-        recommended: false,
-        sellerAddonPrice: 200,
-        benefitsKeys: ["buyerPremium.b1", "buyerPremium.b2", "buyerPremium.b3", "buyerPremium.b4", "buyerPremium.b5"]
-    },
-    {
-        id: "buyer-pro",
-        name: "PRO",
-        months: 3,
-        listingsCount: 0,
-        listingType: "listing",
-        price: "300€",
-        priceValue: 300,
-        recommended: true,
-        sellerAddonPrice: 100,
-        benefitsKeys: ["buyerPro.b1", "buyerPro.b2", "buyerPro.b3", "buyerPro.b4", "buyerPro.b5"]
-    },
-    {
-        id: "buyer-standard",
-        name: "STANDARD",
-        months: 1,
-        listingsCount: 0,
-        listingType: "listing",
-        price: "150€",
-        priceValue: 150,
-        recommended: false,
-        sellerAddonPrice: 50,
-        benefitsKeys: ["buyerStandard.b1", "buyerStandard.b2", "buyerStandard.b3", "buyerStandard.b4", "buyerStandard.b5"]
-    }
+    { id: "buyer-premium", name: "PREMIUM", months: 6, listingsCount: 0, listingType: "listing", price: "500€", priceValue: 500, recommended: false, sellerAddonPrice: 200, benefitsKeys: ["buyerPremium.b1", "buyerPremium.b2", "buyerPremium.b3", "buyerPremium.b4", "buyerPremium.b5"] },
+    { id: "buyer-pro", name: "PRO", months: 3, listingsCount: 0, listingType: "listing", price: "300€", priceValue: 300, recommended: true, sellerAddonPrice: 100, benefitsKeys: ["buyerPro.b1", "buyerPro.b2", "buyerPro.b3", "buyerPro.b4", "buyerPro.b5"] },
+    { id: "buyer-standard", name: "STANDARD", months: 1, listingsCount: 0, listingType: "listing", price: "150€", priceValue: 150, recommended: false, sellerAddonPrice: 50, benefitsKeys: ["buyerStandard.b1", "buyerStandard.b2", "buyerStandard.b3", "buyerStandard.b4", "buyerStandard.b5"] },
 ]
-
 const franchisePricing = [
-    {
-        id: "franchise-premium",
-        name: "FRANCHISE PREMIUM",
-        months: 12,
-        listingsCount: 5,
-        listingType: "listings",
-        price: "3.600€",
-        priceValue: 3600,
-        recommended: false,
-        benefitsKeys: ["franchisePremium.b1", "franchisePremium.b2", "franchisePremium.b3", "franchisePremium.b4", "franchisePremium.b5"]
-    },
-    {
-        id: "franchise-standard",
-        name: "FRANCHISE STANDARD",
-        months: 6,
-        listingsCount: 1,
-        listingType: "listing",
-        price: "1.050€",
-        priceValue: 1050,
-        recommended: true,
-        benefitsKeys: ["franchiseStandard.b1", "franchiseStandard.b2", "franchiseStandard.b3", "franchiseStandard.b4", "franchiseStandard.b5"]
-    }
+    { id: "franchise-premium", name: "FRANCHISE PREMIUM", months: 12, listingsCount: 5, listingType: "listings", price: "3.600€", priceValue: 3600, recommended: false, benefitsKeys: ["franchisePremium.b1", "franchisePremium.b2", "franchisePremium.b3", "franchisePremium.b4", "franchisePremium.b5"] },
+    { id: "franchise-standard", name: "FRANCHISE STANDARD", months: 6, listingsCount: 1, listingType: "listing", price: "1.050€", priceValue: 1050, recommended: true, benefitsKeys: ["franchiseStandard.b1", "franchiseStandard.b2", "franchiseStandard.b3", "franchiseStandard.b4", "franchiseStandard.b5"] },
 ]
 
 type Package = (typeof sellerPricing)[0] | (typeof buyerPricing)[0] | (typeof franchisePricing)[0];
@@ -116,66 +31,50 @@ function PricingTable({ pricing, onSelectPackage, isAuthenticated }: { pricing: 
     const { language } = useLanguage()
 
     const getDuration = (plan: Package) => {
-        const monthsText = plan.months === 1 ? t('packages.month', language) : t('packages.months', language)
-        let listingText = ''
-
-        if (plan.listingType === 'listing') {
-            if (plan.listingsCount === 0) {
-                listingText = ''
-            } else {
-                listingText = `${plan.listingsCount} ${t('packages.listing', language)}`
-            }
-        } else if (plan.listingType === 'listings') {
-            listingText = `${plan.listingsCount} ${t('packages.listings', language)}`
-        } else if (plan.listingType === 'ad') {
-            listingText = `${plan.listingsCount} ${t('packages.ad', language)}`
-        } else if (plan.listingType === 'ads') {
-            listingText = `${plan.listingsCount} ${t('packages.ads', language)}`
-        }
-
-        return listingText ? `${plan.months} ${monthsText}, ${listingText}` : `${plan.months} ${monthsText}`
+        const m = plan.months === 1 ? t('packages.month', language) : t('packages.months', language)
+        if (plan.listingsCount === 0) return `${plan.months} ${m}`
+        const l = plan.listingType === 'listings' ? t('packages.listings', language) : t('packages.listing', language)
+        return `${plan.months} ${m}, ${plan.listingsCount} ${l}`
     }
 
     return (
-        <div className="space-y-4">
-            {/* Removed lock message to allow price visibility for everyone */}
-
-            {pricing.map((plan, index) => (
-                <motion.div
+        <div className="divide-y" style={{ borderTop: '1px solid #e8e8e4', borderBottom: '1px solid #e8e8e4' }}>
+            {pricing.map((plan, i) => (
+                <div
                     key={plan.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.1, duration: 0.5 }}
-                    onClick={() => {
-                        if (!isAuthenticated) {
-                            window.location.href = '/login';
-                            return;
-                        }
-                        onSelectPackage(plan);
-                    }}
-                    className={`p-6 rounded-2xl cursor-pointer hover:scale-[1.01] transition-all duration-300 ${plan.recommended ? `bg-white/10 border-2 border-purple-400/50 shadow-lg shadow-purple-500/10` : 'bg-white/5 border border-white/10'
-                        } backdrop-blur-sm relative group`}
+                    onClick={() => { if (!isAuthenticated) { window.location.href = '/login'; return; } onSelectPackage(plan); }}
+                    className="group relative flex items-center justify-between py-4 px-5 cursor-pointer transition-colors"
+                    style={{ backgroundColor: 'transparent' }}
+                    onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#f4f4f2')}
+                    onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}
                 >
                     {plan.recommended && (
-                        <span className="absolute -top-2 right-4 px-3 py-1 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs font-bold shadow-md">
-                            {t('packages.recommended', language)}
-                        </span>
+                        <span
+                            className="absolute left-0 top-0 bottom-0 w-0.5"
+                            style={{ backgroundColor: '#0050e6' }}
+                        />
                     )}
-                    <div className="flex justify-between items-center mb-1">
-                        <div>
-                            <h4 className="font-bold text-white text-lg group-hover:text-purple-400 transition-colors uppercase Tracking-tight">{plan.name}</h4>
-                            <p className="text-white/60 text-sm">{getDuration(plan)}</p>
+                    <div className="pl-1">
+                        <div
+                            className="text-sm font-semibold uppercase tracking-wider"
+                            style={{ color: plan.recommended ? '#0050e6' : '#0f0f0e' }}
+                        >
+                            {plan.name}
+                            {plan.recommended && (
+                                <span className="ml-2 label-accent" style={{ fontSize: '9px', padding: '1px 6px' }}>
+                                    {t('packages.recommended', language)}
+                                </span>
+                            )}
                         </div>
-                        <div className="text-right">
-                            <div className="text-2xl font-black text-white">{plan.price}</div>
-                        </div>
+                        <div className="text-xs mt-0.5" style={{ color: '#6b6b68' }}>{getDuration(plan)}</div>
                     </div>
-
-                    <div className="mt-2 text-xs text-white/40 flex items-center gap-1 group-hover:text-white/60 transition-colors">
-                        <Sparkles size={12} className="text-purple-400" />
-                        {t('packages.clickForBenefits', language)}
+                    <div className="flex items-center gap-3">
+                        <span className="mono font-semibold" style={{ color: '#0f0f0e', fontSize: '1.125rem' }}>
+                            {plan.price}
+                        </span>
+                        <ArrowRight size={14} style={{ color: '#6b6b68' }} className="group-hover:translate-x-1 transition-transform duration-200" />
                     </div>
-                </motion.div>
+                </div>
             ))}
         </div>
     )
@@ -186,9 +85,8 @@ export default function PackagesPage() {
     const { language } = useLanguage()
     const supabase = createClient()
 
-    // Modal & Voucher States
     const [selectedPackage, setSelectedPackage] = useState<Package | null>(null)
-    const [selectedColor, setSelectedColor] = useState<string>('')
+    const [selectedPackageTitle, setSelectedPackageTitle] = useState<string>('')
     const [includeSellerAddon, setIncludeSellerAddon] = useState(false)
     const [voucherCode, setVoucherCode] = useState('')
     const [discount, setDiscount] = useState(0)
@@ -197,356 +95,280 @@ export default function PackagesPage() {
     const [loadingPackage, setLoadingPackage] = useState<string | null>(null)
 
     const pricingPackages = [
-        {
-            title: t('packages.seller', language),
-            description: t('packages.sellerDesc', language),
-            icon: Sparkles,
-            color: "from-cyan-500 to-blue-600",
-            pricing: sellerPricing
-        },
-        {
-            title: t('packages.buyers', language),
-            description: t('packages.buyersDesc', language),
-            icon: Shield,
-            color: "from-purple-500 to-pink-600",
-            featured: true,
-            pricing: buyerPricing
-        },
-        {
-            title: t('packages.franchise', language),
-            description: t('packages.franchiseDesc', language),
-            icon: Zap,
-            color: "from-indigo-500 to-purple-600",
-            pricing: franchisePricing
-        }
+        { title: t('packages.seller', language), description: t('packages.sellerDesc', language), label: 'SELLER', pricing: sellerPricing },
+        { title: t('packages.buyers', language), description: t('packages.buyersDesc', language), label: 'BUYER / INVESTOR', featured: true, pricing: buyerPricing },
+        { title: t('packages.franchise', language), description: t('packages.franchiseDesc', language), label: 'FRANCHISE', pricing: franchisePricing },
     ]
 
     const handlePurchase = async (pkg: Package) => {
         if (!user) return
-
         setLoadingPackage(pkg.id)
-
         try {
-            let finalPrice = pkg.priceValue;
-            if (includeSellerAddon && 'sellerAddonPrice' in pkg) {
-                finalPrice += pkg.sellerAddonPrice!;
-            }
-
-            if (discount > 0) {
-                finalPrice = finalPrice * (1 - (discount / 100));
-            }
+            let finalPrice = pkg.priceValue
+            if (includeSellerAddon && 'sellerAddonPrice' in pkg) finalPrice += pkg.sellerAddonPrice!
+            if (discount > 0) finalPrice = finalPrice * (1 - discount / 100)
 
             const response = await fetch('/api/payment/create', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    packageId: pkg.id,
-                    userId: user.id,
-                    userEmail: user.email,
-                    amount: finalPrice.toString(),
-                    includeSellerAddon: includeSellerAddon,
-                    voucherCode: discount > 0 ? voucherCode : undefined
-                }),
+                body: JSON.stringify({ packageId: pkg.id, userId: user.id, userEmail: user.email, amount: finalPrice.toString(), includeSellerAddon, voucherCode: discount > 0 ? voucherCode : undefined }),
             })
-
             const data = await response.json()
-
-            if (data.checkoutUrl) {
-                window.location.href = data.checkoutUrl
-            } else if (data.success && !data.checkoutUrl) {
-                alert(language === 'ro' ? 'Pachet activat cu succes!' : 'Package activated successfully!')
-                window.location.href = '/dashboard'
-            }
-        } catch (error) {
-            console.error('Payment error:', error)
-            setLoadingPackage(null)
-        }
+            if (data.checkoutUrl) window.location.href = data.checkoutUrl
+            else if (data.success && !data.checkoutUrl) { alert(t('packagesPage.packageActivated', language)); window.location.href = '/dashboard' }
+        } catch { setLoadingPackage(null) }
     }
 
     const validateVoucher = async () => {
-        if (!voucherCode.trim()) return;
-        setIsValidatingVoucher(true)
-        setVoucherError('')
-
+        if (!voucherCode.trim()) return
+        setIsValidatingVoucher(true); setVoucherError('')
         try {
-            const { data, error } = await supabase
-                .from('vouchers')
-                .select('discount_percent, active')
-                .eq('code', voucherCode.toUpperCase().trim())
-                .single()
-
-            if (error || !data) {
-                setVoucherError(language === 'ro' ? 'Cod invalid' : 'Invalid code')
-                setDiscount(0)
-            } else if (!data.active) {
-                setVoucherError(language === 'ro' ? 'Cod expirat' : 'Expired code')
-                setDiscount(0)
-            } else {
-                setDiscount(data.discount_percent)
-                setVoucherError('')
-            }
-        } catch (err) {
-            console.error('Voucher validation error:', err)
-        } finally {
-            setIsValidatingVoucher(false)
-        }
+            const { data, error } = await supabase.from('vouchers').select('discount_percent, active').eq('code', voucherCode.toUpperCase().trim()).single()
+            if (error || !data) { setVoucherError(t('packagesPage.invalidCode', language)); setDiscount(0) }
+            else if (!data.active) { setVoucherError(t('packagesPage.expiredCode', language)); setDiscount(0) }
+            else { setDiscount(data.discount_percent); setVoucherError('') }
+        } catch { } finally { setIsValidatingVoucher(false) }
     }
 
-    const closeModal = () => {
-        setSelectedPackage(null)
-        setSelectedColor('')
-        setIncludeSellerAddon(false)
-        setVoucherCode('')
-        setDiscount(0)
-        setVoucherError('')
-    }
+    const closeModal = () => { setSelectedPackage(null); setSelectedPackageTitle(''); setIncludeSellerAddon(false); setVoucherCode(''); setDiscount(0); setVoucherError('') }
 
     const getDuration = (plan: Package) => {
-        const monthsText = plan.months === 1 ? t('packages.month', language) : t('packages.months', language)
-        let listingText = ''
-
-        if (plan.listingType === 'listing') {
-            if (plan.listingsCount === 0) {
-                listingText = ''
-            } else {
-                listingText = `${plan.listingsCount} ${t('packages.listing', language)}`
-            }
-        } else if (plan.listingType === 'listings') {
-            listingText = `${plan.listingsCount} ${t('packages.listings', language)}`
-        } else if (plan.listingType === 'ad') {
-            listingText = `${plan.listingsCount} ${t('packages.ad', language)}`
-        } else if (plan.listingType === 'ads') {
-            listingText = `${plan.listingsCount} ${t('packages.ads', language)}`
-        }
-
-        return listingText ? `${plan.months} ${monthsText}, ${listingText}` : `${plan.months} ${monthsText}`
+        const m = plan.months === 1 ? t('packages.month', language) : t('packages.months', language)
+        if (plan.listingsCount === 0) return `${plan.months} ${m}`
+        const l = plan.listingType === 'listings' ? t('packages.listings', language) : t('packages.listing', language)
+        return `${plan.months} ${m}, ${plan.listingsCount} ${l}`
     }
 
     if (loading) {
         return (
-            <main className="min-h-screen pt-32 px-6 max-w-7xl mx-auto">
-                <div className="text-white text-center">Loading...</div>
+            <main style={{ minHeight: '100vh', backgroundColor: '#fafaf8' }}
+                className="flex items-center justify-center">
+                <div className="label">Loading...</div>
             </main>
         )
     }
 
     return (
-        <main className="min-h-screen pt-32 pb-24 px-6 max-w-7xl mx-auto">
+        <main style={{ minHeight: '100vh', backgroundColor: '#fafaf8' }}>
             <PageHeader
                 title={t('packages.title', language)}
                 description={t('packages.description', language)}
-                className="px-2"
             />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-16">
-                {pricingPackages.map((pkg, index) => (
-                    <motion.div
-                        key={pkg.title}
-                        initial={{ opacity: 0, y: 40 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: index * 0.15, duration: 0.6 }}
-                        className={`relative rounded-[2rem] md:rounded-[2.5rem] p-6 md:p-8 backdrop-blur-xl flex flex-col ${pkg.featured
-                            ? 'bg-gradient-to-br from-purple-500/20 to-blue-600/20 border-2 border-purple-400/50 shadow-2xl shadow-purple-500/20 lg:scale-[1.02]'
-                            : 'bg-white/5 border border-white/10'
-                            }`}
-                    >
-                        {pkg.featured && (
-                            <div className="absolute -top-4 left-1/2 -translate-x-1/2 px-6 py-2 bg-gradient-to-r from-accent to-purple-600 text-white text-sm font-bold rounded-full shadow-lg z-20">
-                                ⭐ {t('packages.recommended', language)}
-                            </div>
-                        )}
-
-                        <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${pkg.color} flex items-center justify-center mb-6 shadow-lg`}>
-                            <pkg.icon className="text-white" size={32} />
-                        </div>
-
-                        <h3 className="text-3xl font-black text-white mb-3 tracking-tight">
-                            {pkg.title}
-                        </h3>
-
-                        <p className="text-white/70 mb-8 text-sm leading-relaxed min-h-[60px]">
-                            {pkg.description}
-                        </p>
-
-                        <div className="mt-auto">
-                            <PricingTable
-                                pricing={pkg.pricing}
-                                onSelectPackage={(plan) => {
-                                    setSelectedPackage(plan);
-                                    setSelectedColor(pkg.color);
-                                }}
-                                isAuthenticated={!!user}
-                            />
-                        </div>
-                    </motion.div>
-                ))}
-            </div>
-
-            {/* Why Us Section */}
-            <motion.div
-                initial={{ opacity: 0, y: 40 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.2, duration: 0.6 }}
-                className="mt-24 p-8 md:p-12 rounded-[2.5rem] bg-gradient-to-br from-white/10 to-transparent border border-white/10 backdrop-blur-3xl relative overflow-hidden"
-            >
-                <div className="absolute -top-24 -right-24 w-96 h-96 bg-purple-600/20 blur-[120px] rounded-full" />
-                <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-blue-600/20 blur-[120px] rounded-full" />
-
-                <div className="relative z-10">
-                    <div className="text-center mb-16">
-                        <h2 className="text-3xl md:text-4xl font-black text-white mb-4">
-                            {t('packages.whyChooseUs', language)}
-                        </h2>
-                        <div className="h-1.5 w-24 bg-gradient-to-r from-purple-500 to-blue-600 mx-auto rounded-full" />
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-                        {[
-                            { icon: Sparkles, title: t('packages.benefit1', language), color: "text-yellow-400", bg: "bg-yellow-400/10" },
-                            { icon: Shield, title: t('packages.benefit2', language), color: "text-blue-400", bg: "bg-blue-400/10" },
-                            { icon: Zap, title: t('packages.benefit3', language), color: "text-purple-400", bg: "bg-purple-400/10" },
-                            { icon: Check, title: t('packages.benefit4', language), color: "text-green-400", bg: "bg-green-400/10" }
-                        ].map((benefit, i) => (
+            {/* Package categories */}
+            <section className="py-24" style={{ backgroundColor: '#fafaf8' }}>
+                <div className="container mx-auto px-6" style={{ maxWidth: '1320px' }}>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {pricingPackages.map((pkg, i) => (
                             <motion.div
-                                key={i}
-                                initial={{ opacity: 0, scale: 0.9 }}
-                                whileInView={{ opacity: 1, scale: 1 }}
-                                viewport={{ once: true }}
-                                transition={{ delay: i * 0.1 }}
-                                className="group p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all duration-300"
+                                key={pkg.title}
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: i * 0.1, duration: 0.4 }}
+                                style={{
+                                    backgroundColor: '#ffffff',
+                                    border: `1px solid ${pkg.featured ? '#0050e6' : '#e8e8e4'}`,
+                                    borderRadius: '6px',
+                                    overflow: 'hidden',
+                                }}
                             >
-                                <div className={`w-12 h-12 rounded-xl ${benefit.bg} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
-                                    <benefit.icon className={benefit.color} size={24} />
+                                {/* Card header */}
+                                <div
+                                    className="px-6 py-5 flex items-center justify-between"
+                                    style={{ borderBottom: '1px solid #e8e8e4' }}
+                                >
+                                    <div>
+                                        <span
+                                            className={pkg.featured ? 'label-accent' : 'label'}
+                                        >
+                                            {pkg.label}
+                                        </span>
+                                        <h3 style={{ fontSize: '1.125rem', fontWeight: 600, color: '#0f0f0e', marginTop: '0.5rem', marginBottom: 0 }}>
+                                            {pkg.title}
+                                        </h3>
+                                    </div>
+                                    {pkg.featured && (
+                                        <span className="text-[9px] font-bold uppercase tracking-widest" style={{ color: '#0050e6' }}>
+                                            {t('packages.recommended', language)}
+                                        </span>
+                                    )}
                                 </div>
-                                <h4 className="text-white font-bold leading-snug">{benefit.title}</h4>
+
+                                <p style={{ fontSize: '0.8125rem', color: '#6b6b68', lineHeight: 1.65, padding: '1.25rem 1.5rem', borderBottom: '1px solid #f4f4f2', margin: 0 }}>
+                                    {pkg.description}
+                                </p>
+
+                                <div className="pb-2">
+                                    <PricingTable
+                                        pricing={pkg.pricing}
+                                        onSelectPackage={(plan) => { setSelectedPackage(plan); setSelectedPackageTitle(pkg.title) }}
+                                        isAuthenticated={!!user}
+                                    />
+                                </div>
                             </motion.div>
                         ))}
                     </div>
                 </div>
-            </motion.div>
+            </section>
 
-            {/* Global Modal */}
+            {/* Why choose us — alternating #f4f4f2 */}
+            <section className="py-24" style={{ backgroundColor: '#f4f4f2', borderTop: '1px solid #e8e8e4' }}>
+                <div className="container mx-auto px-6" style={{ maxWidth: '1320px' }}>
+                    <div className="mb-12">
+                        <span className="label mb-5 inline-block">{t('packages.whyChooseUs', language)}</span>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-px" style={{ backgroundColor: '#e8e8e4' }}>
+                            {[
+                                { icon: Sparkles, title: t('packages.benefit1', language) },
+                                { icon: Shield, title: t('packages.benefit2', language) },
+                                { icon: Zap, title: t('packages.benefit3', language) },
+                                { icon: Check, title: t('packages.benefit4', language) },
+                            ].map((b, i) => (
+                                <motion.div
+                                    key={i}
+                                    initial={{ opacity: 0, y: 12 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    viewport={{ once: true }}
+                                    transition={{ delay: i * 0.07 }}
+                                    className="p-7 group"
+                                    style={{ backgroundColor: '#ffffff', transition: 'background-color 200ms' }}
+                                    onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#fafaf8')}
+                                    onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#ffffff')}
+                                >
+                                    <div className="mb-4 group-hover:text-[#0050e6] transition-colors duration-200" style={{ color: '#6b6b68' }}>
+                                        <b.icon size={20} strokeWidth={1.5} />
+                                    </div>
+                                    <h4 style={{ fontSize: '0.9375rem', fontWeight: 600, color: '#0f0f0e', margin: 0 }}>{b.title}</h4>
+                                </motion.div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* Modal */}
             <AnimatePresence>
                 {selectedPackage && (
                     <div
-                        className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md cursor-pointer"
+                        className="fixed inset-0 z-[9999] flex items-center justify-center p-4"
+                        style={{ backgroundColor: 'rgba(15,15,14,0.5)' }}
                         onClick={closeModal}
                     >
                         <motion.div
-                            initial={{ opacity: 0, scale: 0.95, y: 20 }}
-                            animate={{ opacity: 1, scale: 1, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                            onClick={(e) => e.stopPropagation()}
-                            className="w-full max-w-lg bg-zinc-900 border border-white/20 rounded-[2rem] md:rounded-[2.5rem] overflow-hidden shadow-2xl relative cursor-default max-h-[90vh] overflow-y-auto"
+                            initial={{ opacity: 0, y: 16, scale: 0.98 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: 16, scale: 0.98 }}
+                            transition={{ duration: 0.2 }}
+                            onClick={e => e.stopPropagation()}
+                            className="w-full max-w-md overflow-hidden cursor-default max-h-[90vh] overflow-y-auto"
+                            style={{
+                                backgroundColor: '#ffffff',
+                                border: '1px solid #e8e8e4',
+                                borderRadius: '6px',
+                                boxShadow: '0 32px 80px rgba(0,0,0,0.16)',
+                            }}
                         >
-                            {/* Header Background */}
-                            <div className={`h-32 bg-gradient-to-r ${selectedColor} relative flex items-center px-8`}>
-                                <div className="absolute top-6 right-6 z-10">
-                                    <button
-                                        onClick={closeModal}
-                                        className="p-2 bg-black/20 hover:bg-black/40 rounded-full text-white transition-colors"
-                                    >
-                                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                                        </svg>
-                                    </button>
-                                </div>
+                            {/* Modal header */}
+                            <div
+                                className="px-6 py-5 flex items-center justify-between"
+                                style={{ borderBottom: '1px solid #e8e8e4', backgroundColor: '#fafaf8' }}
+                            >
                                 <div>
-                                    <h3 className="text-3xl font-black text-white tracking-tight leading-none">{selectedPackage.name}</h3>
-                                    <p className="text-white/80 font-medium mt-1">{getDuration(selectedPackage)}</p>
+                                    <div className="label mb-1">{selectedPackageTitle}</div>
+                                    <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#0f0f0e', letterSpacing: '-0.02em', margin: 0 }}>
+                                        {selectedPackage.name}
+                                    </h3>
+                                    <p style={{ fontSize: '0.75rem', color: '#6b6b68', margin: 0 }}>{getDuration(selectedPackage)}</p>
                                 </div>
+                                <button
+                                    onClick={closeModal}
+                                    className="p-2 transition-colors"
+                                    style={{ color: '#6b6b68', border: '1px solid #e8e8e4', borderRadius: '4px' }}
+                                    onMouseEnter={e => (e.currentTarget.style.color = '#0f0f0e')}
+                                    onMouseLeave={e => (e.currentTarget.style.color = '#6b6b68')}
+                                >
+                                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                                        <path d="M11 3L3 11M3 3L11 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                                    </svg>
+                                </button>
                             </div>
 
-                            <div className="p-6 md:p-8 space-y-6 md:space-y-8">
-                                {/* Benefits List */}
+                            <div className="p-6 space-y-5">
+                                {/* Benefits */}
                                 <div>
-                                    <h4 className="text-white/60 uppercase text-[10px] md:text-xs font-bold tracking-widest mb-4">
-                                        {t('packages.benefitsTitle', language)}
-                                    </h4>
-                                    <ul className="space-y-3">
+                                    <div className="label mb-4">{t('packages.benefitsTitle', language)}</div>
+                                    <ul className="space-y-2.5">
                                         {selectedPackage.benefitsKeys.map((key, i) => (
                                             <li key={i} className="flex items-start gap-3">
-                                                <div className="mt-1 w-5 h-5 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0">
-                                                    <Check size={12} className="text-green-500" />
+                                                <div
+                                                    className="mt-0.5 flex-shrink-0 w-4 h-4 flex items-center justify-center"
+                                                    style={{ border: '1.5px solid #1a8a5a', borderRadius: '2px' }}
+                                                >
+                                                    <Check size={9} style={{ color: '#1a8a5a' }} />
                                                 </div>
-                                                <span className="text-white/90 font-medium leading-tight text-sm md:text-base">{t(`packages.benefits.${key}` as any, language)}</span>
+                                                <span style={{ fontSize: '0.875rem', color: '#0f0f0e', lineHeight: 1.5 }}>
+                                                    {t(`packages.benefits.${key}` as any, language)}
+                                                </span>
                                             </li>
                                         ))}
                                     </ul>
                                 </div>
 
-                                {/* Seller Addon (if available) */}
-                                {('sellerAddonPrice' in selectedPackage) && (
-                                    <div className="p-5 rounded-3xl bg-white/5 border border-white/10 space-y-3">
-                                        <div className="flex items-start gap-4">
-                                            <div className="pt-1">
-                                                <input
-                                                    type="checkbox"
-                                                    id="sellerAddon"
-                                                    checked={includeSellerAddon}
-                                                    onChange={(e) => setIncludeSellerAddon(e.target.checked)}
-                                                    className="w-5 h-5 rounded border-zinc-700 bg-zinc-800 text-purple-500 focus:ring-purple-500/40 cursor-pointer"
-                                                />
-                                            </div>
-                                            <label htmlFor="sellerAddon" className="cursor-pointer">
-                                                <div className="flex justify-between items-center w-full mb-1">
-                                                    <span className="font-bold text-white text-lg">{t('packages.sellerAddon', language)}</span>
-                                                    <span className="text-purple-400 font-extrabold text-xl">+{selectedPackage.sellerAddonPrice}€</span>
+                                {/* Seller Addon */}
+                                {'sellerAddonPrice' in selectedPackage && (
+                                    <div className="p-4 rounded" style={{ border: '1px solid #e8e8e4', borderRadius: '6px' }}>
+                                        <div className="flex items-start gap-3">
+                                            <input type="checkbox" id="sellerAddon" checked={includeSellerAddon}
+                                                onChange={e => setIncludeSellerAddon(e.target.checked)}
+                                                className="mt-1 cursor-pointer" style={{ accentColor: '#0050e6' }} />
+                                            <label htmlFor="sellerAddon" className="cursor-pointer flex-1">
+                                                <div className="flex justify-between items-center mb-0.5">
+                                                    <span style={{ fontSize: '0.875rem', fontWeight: 600, color: '#0f0f0e' }}>{t('packages.sellerAddon', language)}</span>
+                                                    <span className="mono font-semibold" style={{ color: '#0050e6' }}>+{selectedPackage.sellerAddonPrice}€</span>
                                                 </div>
-                                                <p className="text-white/50 text-xs">{t('packages.sellerAddonDesc', language)}</p>
+                                                <p style={{ fontSize: '0.75rem', color: '#6b6b68', margin: 0 }}>{t('packages.sellerAddonDesc', language)}</p>
                                             </label>
                                         </div>
                                     </div>
                                 )}
 
-                                {/* Voucher Section */}
-                                <div className="p-5 rounded-3xl bg-white/5 border border-white/10 space-y-3">
-                                    <label className="text-white/60 uppercase text-[10px] font-black tracking-widest block">
-                                        {language === 'ro' ? 'Ai un cod promoțional?' : 'Have a promo code?'}
-                                    </label>
+                                {/* Voucher */}
+                                <div className="p-4" style={{ border: '1px solid #e8e8e4', borderRadius: '6px' }}>
+                                    <label className="label mb-3 block">{t('packagesPage.havePromoCode', language)}</label>
                                     <input
-                                        type="text"
-                                        placeholder="CODE99"
-                                        value={voucherCode}
-                                        onChange={(e) => setVoucherCode(e.target.value.toUpperCase())}
-                                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-white/20 transition-all font-bold tracking-wider"
+                                        type="text" placeholder="CODE99" value={voucherCode}
+                                        onChange={e => setVoucherCode(e.target.value.toUpperCase())}
+                                        className="w-full px-3 py-2.5 text-sm font-bold tracking-wider focus:outline-none transition-colors"
+                                        style={{ backgroundColor: '#f4f4f2', border: '1px solid #e8e8e4', borderRadius: '4px', color: '#0f0f0e' }}
+                                        onFocus={e => (e.currentTarget.style.borderColor = '#0050e6')}
+                                        onBlur={e => (e.currentTarget.style.borderColor = '#e8e8e4')}
                                     />
-
-                                    <div className="flex items-center justify-between min-h-[20px]">
-                                        <div className="flex-1">
-                                            {voucherError && (
-                                                <p className="text-red-400 text-[10px] font-bold uppercase tracking-tight">{voucherError}</p>
-                                            )}
-                                            {discount > 0 && !voucherError && (
-                                                <p className="text-green-400 text-[10px] font-bold uppercase tracking-tight">
-                                                    {language === 'ro' ? `REDUCERE ${discount}% ACTIVATĂ!` : `${discount}% DISCOUNT APPLIED!`}
-                                                </p>
-                                            )}
+                                    <div className="flex items-center justify-between mt-2">
+                                        <div>
+                                            {voucherError && <p style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: '#d32f2f' }}>{voucherError}</p>}
+                                            {discount > 0 && !voucherError && <p style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: '#1a8a5a' }}>{discount}% {t('packagesPage.discountApplied', language)}</p>}
                                         </div>
-
-                                        <button
-                                            type="button"
-                                            onClick={validateVoucher}
-                                            disabled={isValidatingVoucher || !voucherCode.trim()}
-                                            className="text-[10px] font-black uppercase tracking-widest bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg transition-all disabled:opacity-0"
+                                        <button type="button" onClick={validateVoucher} disabled={isValidatingVoucher || !voucherCode.trim()}
+                                            className="text-[10px] font-black uppercase tracking-widest px-3 py-1.5 transition-colors disabled:opacity-40"
+                                            style={{ border: '1px solid #e8e8e4', borderRadius: '4px', color: '#6b6b68', backgroundColor: 'transparent' }}
+                                            onMouseEnter={e => (e.currentTarget.style.borderColor = '#6b6b68')}
+                                            onMouseLeave={e => (e.currentTarget.style.borderColor = '#e8e8e4')}
                                         >
-                                            {isValidatingVoucher ? '...' : (language === 'ro' ? 'APLICĂ' : 'APPLY')}
+                                            {isValidatingVoucher ? '...' : t('packagesPage.applyBtn', language)}
                                         </button>
                                     </div>
                                 </div>
 
-                                {/* Price Summary & Button */}
-                                <div className="pt-4 space-y-4">
-                                    <div className="flex justify-between items-end border-t border-white/10 pt-4">
-                                        <span className="text-white/60 font-medium">TOTAL</span>
+                                {/* Price + buy */}
+                                <div className="pt-2 space-y-4">
+                                    <div className="flex justify-between items-end pt-4" style={{ borderTop: '1px solid #e8e8e4' }}>
+                                        <span className="label">TOTAL</span>
                                         <div className="text-right">
                                             {discount > 0 && (
-                                                <span className="text-white/40 line-through text-sm font-bold mr-3 italic">
+                                                <span className="line-through text-sm mr-3" style={{ color: '#6b6b68' }}>
                                                     {selectedPackage.priceValue + (includeSellerAddon && 'sellerAddonPrice' in selectedPackage ? selectedPackage.sellerAddonPrice! : 0)}€
                                                 </span>
                                             )}
-                                            <span className="text-4xl font-black text-white">
+                                            <span className="mono" style={{ fontSize: '2rem', fontWeight: 600, color: '#0f0f0e' }}>
                                                 {((selectedPackage.priceValue + (includeSellerAddon && 'sellerAddonPrice' in selectedPackage ? selectedPackage.sellerAddonPrice! : 0)) * (1 - discount / 100)).toFixed(2)}€
                                             </span>
                                         </div>
@@ -555,22 +377,20 @@ export default function PackagesPage() {
                                     <button
                                         onClick={() => handlePurchase(selectedPackage)}
                                         disabled={loadingPackage === selectedPackage.id}
-                                        className={`w-full py-5 rounded-2xl bg-gradient-to-r ${selectedColor} text-white text-xl font-black hover:opacity-90 transition-all flex items-center justify-center gap-3 disabled:opacity-50 shadow-xl`}
+                                        className="w-full py-4 font-semibold text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-colors disabled:opacity-50 group"
+                                        style={{ backgroundColor: '#1a1a1a', color: '#fafaf8', borderRadius: '6px' }}
+                                        onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#2a2a28')}
+                                        onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#1a1a1a')}
                                     >
-                                        {loadingPackage === selectedPackage.id ? (
-                                            t('packages.processing', language)
-                                        ) : (
+                                        {loadingPackage === selectedPackage.id ? t('packages.processing', language) : (
                                             <>
-                                                <ShoppingCart size={24} />
-                                                {!user
-                                                    ? t('packages.signIn', language)
-                                                    : t('packages.purchaseNow', language)
-                                                }
+                                                <ShoppingCart size={16} />
+                                                {!user ? t('packages.signIn', language) : t('packages.purchaseNow', language)}
+                                                <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform duration-200" />
                                             </>
                                         )}
                                     </button>
-
-                                    <p className="text-white/30 text-center text-[10px] px-4">
+                                    <p className="text-center" style={{ fontSize: '11px', color: '#6b6b68' }}>
                                         Prin cumpărare, ești de acord cu Termenii și Condițiile platformei Eumarco.
                                     </p>
                                 </div>

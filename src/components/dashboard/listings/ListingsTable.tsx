@@ -2,6 +2,7 @@ import { useState, Fragment } from 'react'
 import { DashboardListing, ListingStatus } from '@/types/dashboard'
 import { Edit, Trash2, Eye, MoreHorizontal, Search, Filter, Check, ChevronDown, ChevronUp, Building2, Landmark, Users2, LineChart, PieChart, Briefcase, Shield, FileText } from 'lucide-react'
 import { useLanguage } from '@/components/LanguageProvider'
+import { t } from '@/lib/translations'
 
 interface ListingsTableProps {
     listings: DashboardListing[];
@@ -141,6 +142,13 @@ export default function ListingsTable({ listings, onEdit, onDelete, onToggleVeri
                                                     </div>
                                                 </div>
                                             </td>
+                                            <td className="px-6 py-4 whitespace-nowrap">
+                                                <div className="text-sm font-medium text-gray-900">
+                                                    {listing.price?.startsWith('range') || listing.price === 'onRequest'
+                                                        ? t(`priceRanges.${listing.price}`, language)
+                                                        : listing.price || t('priceRanges.onRequest', language)}
+                                                </div>
+                                            </td>
                                             <td className="px-6 py-4">
                                                 <div className="flex flex-col">
                                                     <span className="font-medium text-gray-900 text-sm">
@@ -152,7 +160,7 @@ export default function ListingsTable({ listings, onEdit, onDelete, onToggleVeri
                                                 </div>
                                             </td>
                                             <td className="px-6 py-4 font-medium text-gray-900">
-                                                {listing.price}
+                                                {listing.price ? t(`priceRanges.${listing.price}`, language) : ''}
                                             </td>
                                             <td className="px-6 py-4">
                                                 <div className="flex items-center gap-4 text-sm">
@@ -264,54 +272,70 @@ export default function ListingsTable({ listings, onEdit, onDelete, onToggleVeri
 
                                                         {/* Bottom Grid: Data Points */}
                                                         <div className="lg:col-span-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-4 border-t border-gray-200">
-                                                            <div className="space-y-4">
-                                                                <h5 className="text-xs font-black text-blue-900 uppercase tracking-widest">Company Identification</h5>
-                                                                <div className="space-y-2">
-                                                                    <AdminDataPoint icon={<Building2 size={14} />} label="Company" value={listing.company_name} />
-                                                                    <AdminDataPoint icon={<Landmark size={14} />} label="CUI / Tax ID" value={listing.cui} />
+                                                            {listing.category !== 'investors' && (
+                                                                <div className="space-y-4">
+                                                                    <h5 className="text-xs font-black text-blue-900 uppercase tracking-widest">Company Identification</h5>
+                                                                    <div className="space-y-2">
+                                                                        <AdminDataPoint icon={<Building2 size={14} />} label="Company" value={listing.company_name} />
+                                                                        <AdminDataPoint icon={<Landmark size={14} />} label="CUI / Tax ID" value={listing.cui} />
+                                                                    </div>
                                                                 </div>
-                                                            </div>
+                                                            )}
                                                             <div className="space-y-4">
                                                                 <h5 className="text-xs font-black text-blue-900 uppercase tracking-widest">Financial Overview</h5>
                                                                 <div className="space-y-2">
-                                                                    <AdminDataPoint icon={<LineChart size={14} />} label="Revenue" value={listing.revenue_annual} />
-                                                                    <AdminDataPoint icon={<PieChart size={14} />} label="EBITDA" value={listing.ebitda} />
+                                                                    <AdminDataPoint icon={<LineChart size={14} />} label="Revenue" value={listing.revenue_annual ? (listing.revenue_annual.startsWith('range') ? t(`revenueRanges.${listing.revenue_annual}`, language) : `${listing.revenue_annual} €`) : ''} />
+                                                                    <AdminDataPoint icon={<PieChart size={14} />} label="EBITDA" value={listing.ebitda ? (listing.ebitda.startsWith('range') ? t(`ebitdaRanges.${listing.ebitda}`, language) : `${listing.ebitda} €`) : ''} />
                                                                 </div>
                                                             </div>
                                                             <div className="space-y-4">
                                                                 <h5 className="text-xs font-black text-blue-900 uppercase tracking-widest">Operations</h5>
                                                                 <div className="space-y-2">
-                                                                    <AdminDataPoint icon={<Users2 size={14} />} label="Employees" value={listing.employees} />
-                                                                    <AdminDataPoint icon={<Briefcase size={14} />} label="Years in Business" value={listing.years_in_business} />
+                                                                    <AdminDataPoint icon={<Users2 size={14} />} label="Employees" value={listing.employees ? t(`employeeRanges.range${listing.employees.toString().replace('range', '')}`, language) : ''} />
+                                                                    <AdminDataPoint icon={<Briefcase size={14} />} label="Years in Business" value={listing.years_in_business ? t(`yearsInBusinessRanges.range${listing.years_in_business.toString().replace('range', '')}`, language) : ''} />
                                                                 </div>
                                                             </div>
                                                         </div>
 
-                                                        {/* Admin Only: Verification Documents */}
-                                                        {viewMode === 'all-listings' && listing.verification_document_urls && listing.verification_document_urls.length > 0 && (
-                                                            <div className="lg:col-span-12 pt-6 border-t border-gray-200">
+                                                        {/* Admin Only: Verification Documents — always visible when docs exist */}
+                                                        {listing.verification_document_urls && listing.verification_document_urls.length > 0 && (
+                                                            <div className="lg:col-span-12 pt-6 border-t-2 border-dashed border-red-200">
                                                                 <h5 className="text-xs font-black text-red-600 uppercase tracking-widest mb-4 flex items-center gap-2">
-                                                                    <Shield size={14} /> Verification Documents (Admin Only)
+                                                                    <Shield size={14} /> Documente de Verificare — Admin Only
+                                                                    <span className="ml-auto bg-red-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold">
+                                                                        {listing.verification_document_urls.length} {listing.verification_document_urls.length === 1 ? 'fișier' : 'fișiere'}
+                                                                    </span>
                                                                 </h5>
                                                                 <div className="flex flex-wrap gap-4">
-                                                                    {listing.verification_document_urls.map((url, i) => (
-                                                                        <a
-                                                                            key={i}
-                                                                            href={url}
-                                                                            target="_blank"
-                                                                            rel="noopener noreferrer"
-                                                                            className="flex items-center gap-3 p-3 bg-white rounded-xl border border-red-100 hover:border-red-300 transition-colors shadow-sm group"
-                                                                        >
-                                                                            <div className="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center text-red-600 group-hover:bg-red-600 group-hover:text-white transition-colors">
-                                                                                <FileText size={20} />
-                                                                            </div>
-                                                                            <div>
-                                                                                <span className="text-sm font-bold text-gray-900 block">Document {i + 1}</span>
-                                                                                <span className="text-[10px] text-gray-500 uppercase font-black">Private View</span>
-                                                                            </div>
-                                                                        </a>
-                                                                    ))}
+                                                                    {listing.verification_document_urls.map((url, i) => {
+                                                                        const filename = url.split('/').pop()?.split('?')[0] || `Document ${i + 1}`
+                                                                        const isPdf = url.toLowerCase().includes('.pdf')
+                                                                        return (
+                                                                            <a
+                                                                                key={i}
+                                                                                href={url}
+                                                                                target="_blank"
+                                                                                rel="noopener noreferrer"
+                                                                                className="flex items-center gap-3 p-3 bg-white rounded-xl border border-red-200 hover:border-red-500 hover:shadow-md transition-all group"
+                                                                            >
+                                                                                <div className="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center text-red-600 group-hover:bg-red-600 group-hover:text-white transition-colors flex-shrink-0">
+                                                                                    <FileText size={20} />
+                                                                                </div>
+                                                                                <div className="min-w-0">
+                                                                                    <span className="text-sm font-bold text-gray-900 block truncate max-w-[180px]" title={filename}>
+                                                                                        {filename.length > 28 ? filename.slice(0, 25) + '…' : filename}
+                                                                                    </span>
+                                                                                    <span className="text-[10px] text-red-500 uppercase font-black">
+                                                                                        {isPdf ? 'PDF' : 'Imagine'} · Click pentru a deschide
+                                                                                    </span>
+                                                                                </div>
+                                                                            </a>
+                                                                        )
+                                                                    })}
                                                                 </div>
+                                                                <p className="mt-3 text-[11px] text-gray-400 italic">
+                                                                    Aceste documente sunt vizibile doar administratorilor și sunt folosite pentru verificarea anunțului.
+                                                                </p>
                                                             </div>
                                                         )}
                                                     </div>

@@ -7,10 +7,12 @@ import { useAuth } from '@/components/AuthProvider'
 import { useLanguage } from '@/components/LanguageProvider'
 import { t } from '@/lib/translations'
 import { motion } from 'framer-motion'
+import { Eye, EyeOff } from 'lucide-react'
 
 export default function LoginPage() {
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
+    const [showPassword, setShowPassword] = useState(false)
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(false)
     const { login, user, loading: authLoading } = useAuth()
@@ -116,15 +118,24 @@ export default function LoginPage() {
                             <label htmlFor="password" className="block text-sm font-medium mb-2">
                                 {t('auth.password', language)}
                             </label>
-                            <input
-                                id="password"
-                                type="password"
-                                required
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                className="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 focus:border-[#4a5fd9] focus:ring-2 focus:ring-[#4a5fd9]/50 outline-none transition-all"
-                                placeholder={t('auth.passwordPlaceholder', language)}
-                            />
+                            <div className="relative">
+                                <input
+                                    id="password"
+                                    type={showPassword ? "text" : "password"}
+                                    required
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    className="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 focus:border-[#4a5fd9] focus:ring-2 focus:ring-[#4a5fd9]/50 outline-none transition-all pr-12"
+                                    placeholder={t('auth.passwordPlaceholder', language)}
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-white/50 hover:text-white transition-colors focus:outline-none"
+                                >
+                                    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                                </button>
+                            </div>
                         </div>
 
                         <button

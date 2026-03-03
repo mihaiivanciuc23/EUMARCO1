@@ -52,6 +52,40 @@ export async function POST(request: NextRequest) {
 
         // Free packages don't need payment
         if (price === 0) {
+            // Apply subscription and role instantly for 100% discount
+            const { PACKAGE_DURATIONS } = await import('@/lib/mollie')
+            const { supabaseAdmin } = await import('@/lib/supabase-admin')
+
+            const durationMonths = PACKAGE_DURATIONS[packageId] || 1
+            const startDate = new Date()
+            const endDate = new Date(startDate)
+            endDate.setMonth(endDate.getMonth() + durationMonths)
+
+            // Save to database
+            const { error: dbError } = await supabaseAdmin.from('subscriptions').insert({
+                payment_id: `voucher_${voucherCode}_${Date.now()}`,
+                user_id: userId,
+                package_id: packageId,
+                amount: 0,
+                status: 'active',
+                start_date: startDate.toISOString(),
+                end_date: endDate.toISOString(),
+                has_seller_addon: !!includeSellerAddon
+            })
+
+            if (!dbError) {
+                const newRole = packageId.toLowerCase().includes('seller') ? 'seller' :
+                    packageId.toLowerCase().includes('buyer') ? 'buyer' :
+                        packageId.toLowerCase().includes('franchise') ? 'franchise' : 'user'
+
+                await supabaseAdmin
+                    .from('profiles')
+                    .update({ role: newRole })
+                    .eq('id', userId)
+            } else {
+                console.error('Failed to save free subscription:', dbError)
+            }
+
             return NextResponse.json({
                 success: true,
                 isFree: true,

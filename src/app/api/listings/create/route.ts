@@ -13,21 +13,23 @@ export async function POST(req: Request) {
 
         const body = await req.json()
         const {
-            title, description, price, location, industry,
+            title, description, price, location, industry, category, visibility,
             company_name, cui, years_in_business, revenue_annual, ebitda, employees,
-            image, verification_document_urls
+            image, gallery_urls, verification_document_urls
         } = body
 
 
-        // 0. Enforce Listing Limit (Max 1 per user for now)
-        // Hardcoded check for "seller" limit.
-        // We could also check subscription type here but for now 1 global limit for sellers as requested.
+        // 0. Enforce Listing Limit (1 per role)
+        // We check limits based on the category. Sellers can have 1 'companies', Investors can have 1 'investors'.
+        const isInvestorCategory = category === 'investors'
+
         const { count, error: countError } = await supabase
             .from('listings')
             .select('*', { count: 'exact', head: true })
             .eq('user_id', user.id)
+            .eq('category', isInvestorCategory ? 'investors' : 'companies')
 
-        console.log(`[API] Checking limit for user ${user.id}. Count: ${count}, Error: ${countError?.message}`)
+        console.log(`[API] Checking limit for user ${user.id} in category ${category}. Count: ${count}`)
 
         if (countError) {
             console.error('Error checking listing count:', countError)
@@ -35,8 +37,8 @@ export async function POST(req: Request) {
         }
 
         if (count !== null && count >= 1) {
-            console.log(`[API] Limit reached for user ${user.id}`)
-            return NextResponse.json({ error: 'Listing limit reached. You can only have 1 active listing.' }, { status: 403 })
+            console.log(`[API] Limit reached for user ${user.id} in category ${category}`)
+            return NextResponse.json({ error: `Listing limit reached for ${isInvestorCategory ? 'investors' : 'companies'}. You can only have 1 active listing per role.` }, { status: 403 })
         }
 
         // 1. Insert Listing
@@ -49,15 +51,18 @@ export async function POST(req: Request) {
                 price,
                 location,
                 industry,
+                category,
+                visibility: visibility || 'public',
                 status: 'pending', // Default to pending until approved? Or active? The UI set it to pending.
                 is_verified: false,
                 company_name,
                 cui,
-                years_in_business: years_in_business ? parseInt(years_in_business) : null,
+                years_in_business: years_in_business ? parseInt(years_in_business.toString().replace('range', ''), 10) : null,
                 revenue_annual,
                 ebitda,
-                employees: employees ? parseInt(employees) : null,
+                employees: employees ? parseInt(employees.toString().replace('range', ''), 10) : null,
                 image_url: image,
+                gallery_urls: gallery_urls || [],
                 verification_document_urls: verification_document_urls || []
             })
             .select()

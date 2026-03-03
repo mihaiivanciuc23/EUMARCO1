@@ -4,29 +4,13 @@ import { useEffect, useState, useRef, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
 import { useAuth } from '@/components/AuthProvider'
-import { Send, User as UserIcon, Building2, Loader2, Search, MessageSquare } from 'lucide-react'
+import { Send, User as UserIcon, Building2, Loader2, Search, MessageSquare, ChevronRight, Sparkles, ArrowRight } from 'lucide-react'
 import { t } from '@/lib/translations'
 import { useLanguage } from '@/components/LanguageProvider'
 import { ChatSkeleton } from '@/components/ui/Skeleton'
+import { motion, AnimatePresence } from 'framer-motion'
 
 const supabase = createClient()
-
-interface Conversation {
-    id: string;
-    listing_id: string;
-    buyer_id: string;
-    seller_id: string;
-    created_at: string;
-    listing: {
-        title: any;
-        image_url: string;
-    };
-    participants: {
-        id: string;
-        full_name: string;
-        email: string;
-    }[];
-}
 
 interface Message {
     id: string;
@@ -68,7 +52,6 @@ function MessagesContent() {
         scrollToBottom()
     }, [messages])
 
-    // Auto-select first conversation if none selected and list is available
     useEffect(() => {
         if (!selectedConv && conversations.length > 0 && !loading) {
             setSelectedConv(conversations[0])
@@ -88,7 +71,6 @@ function MessagesContent() {
     const fetchConversations = async () => {
         setLoading(true)
         try {
-            // Fetch conversations where user is buyer OR seller
             const { data, error } = await supabase
                 .from('conversations')
                 .select(`
@@ -101,30 +83,14 @@ function MessagesContent() {
                 .order('created_at', { ascending: false })
 
             if (error) throw error
-
             setConversations(data)
 
-            // If we have an ID from params, select it
             if (initialConvId) {
                 const found = data.find(c => c.id === initialConvId)
-                if (found) {
-                    setSelectedConv(found)
-                } else if (data.length > 0) {
-                    // Fallback: ID not found, select first
-                    setSelectedConv(data[0])
-                }
-            } else if (data.length > 0) {
-                // No ID provided, select first
-                setSelectedConv(data[0])
+                if (found) setSelectedConv(found)
             }
         } catch (err: any) {
-            console.error('Error fetching conversations details:', {
-                message: err.message,
-                details: err.details,
-                hint: err.hint,
-                code: err.code,
-                full: err
-            })
+            console.error('Error fetching conversations:', err)
         } finally {
             setLoading(false)
         }
@@ -137,15 +103,11 @@ function MessagesContent() {
             .eq('conversation_id', convId)
             .order('created_at', { ascending: true })
 
-        if (error) {
-            console.error('Error fetching messages:', error)
-        } else {
-            setMessages(data)
-        }
+        if (error) console.error('Error fetching messages:', error)
+        else setMessages(data)
     }
 
     const subscribeToMessages = (convId: string) => {
-        console.log(`Subscribing to messages for conversation: ${convId}`)
         const channel = supabase
             .channel(`conv_${convId}`)
             .on('postgres_changes', {
@@ -154,22 +116,13 @@ function MessagesContent() {
                 table: 'messages',
                 filter: `conversation_id=eq.${convId}`
             }, (payload) => {
-                console.log('Realtime message received:', payload.new)
-                // Check if message already exists (to avoid duplicates with optimistic update)
                 setMessages(prev => {
-                    const exists = prev.find(m => m.id === (payload.new as Message).id)
-                    if (exists) return prev
+                    if (prev.find(m => m.id === (payload.new as Message).id)) return prev
                     return [...prev, payload.new as Message]
                 })
             })
-            .subscribe((status) => {
-                console.log(`Subscription status for ${convId}:`, status)
-            })
-
-        return () => {
-            console.log(`Unsubscribing from ${convId}`)
-            supabase.removeChannel(channel)
-        }
+            .subscribe()
+        return () => { supabase.removeChannel(channel) }
     }
 
     const handleSendMessage = async (e: React.FormEvent) => {
@@ -177,9 +130,7 @@ function MessagesContent() {
         if (!newMessage.trim() || !selectedConv || !user || sending) return
 
         const content = newMessage.trim()
-        setNewMessage('') // Clear input immediately
-
-        // Optimistic update
+        setNewMessage('')
         const temporaryId = crypto.randomUUID()
         const optimisticMessage: Message = {
             id: temporaryId,
@@ -196,26 +147,16 @@ function MessagesContent() {
             const res = await fetch('/api/messages/send', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    conversation_id: selectedConv.id,
-                    content: content
-                })
+                body: JSON.stringify({ conversation_id: selectedConv.id, content })
             })
-
             const result = await res.json()
-
             if (!res.ok) {
-                // Remove optimistic message on error
                 setMessages(prev => prev.filter(m => m.id !== temporaryId))
-                throw new Error(result.error || 'Failed to send message')
+                throw new Error(result.error)
             }
-
-            // Replace optimistic message with real message from DB (to get real ID/timestamp)
             setMessages(prev => prev.map(m => m.id === temporaryId ? result.message : m))
-
         } catch (err: any) {
             console.error('Error sending message:', err)
-            alert(`${t('messages.errorSending', language)}: ${err.message || 'Eroare necunoscută'}`)
         } finally {
             setSending(false)
         }
@@ -223,29 +164,53 @@ function MessagesContent() {
 
     if (loading && !selectedConv) {
         return (
-            <main className="min-h-screen pt-32 px-6 max-w-7xl mx-auto">
+            <main className="min-h-screen pt-32 px-6 max-w-7xl mx-auto" style={{ backgroundColor: '#fafaf8' }}>
                 <ChatSkeleton />
             </main>
         )
     }
 
     return (
-        <main className="min-h-screen pt-32 px-6 max-w-7xl mx-auto bg-transparent">
-            <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden flex h-[calc(100vh-200px)] min-h-[500px]">
-                {/* Sidebar */}
-                <div className="w-80 border-r border-gray-100 flex flex-col bg-gray-50/30">
-                    <div className="p-4 border-b border-gray-100 bg-white">
-                        <h2 className="font-bold text-gray-900 text-lg">{t('messages.title', language)}</h2>
-                        <div className="mt-2 relative">
-                            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+        <main className="min-h-screen pt-32 pb-16 px-6 max-w-7xl mx-auto relative overflow-hidden" style={{ backgroundColor: '#fafaf8' }}>
+            {/* Subtle Grid Pattern */}
+            <div
+                className="absolute inset-0 pointer-events-none opacity-[0.1]"
+                style={{
+                    backgroundImage: `
+                        linear-gradient(#e8e8e4 1px, transparent 1px),
+                        linear-gradient(to right, #e8e8e4 1px, transparent 1px)
+                    `,
+                    backgroundSize: '60px 60px',
+                }}
+            />
+
+            <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                className="bg-white border border-[#e8e8e4] rounded-lg shadow-[0_32px_80px_rgba(0,0,0,0.06)] overflow-hidden flex h-[calc(100vh-220px)] min-h-[650px] relative z-10"
+            >
+                {/* Sidebar - Alternate Light Gray */}
+                <div className="w-80 md:w-96 border-r border-[#e8e8e4] flex flex-col bg-[#f4f4f2]/50">
+                    <div className="p-8 border-b border-[#e8e8e4] bg-white">
+                        <div className="flex items-center justify-between mb-6">
+                            <h2 className="font-bold text-[#0f0f0e] text-xl tracking-tight uppercase flex items-center gap-2">
+                                <span className="w-2 h-2 rounded-full bg-[#0050e6]" />
+                                {t('messages.title', language)}
+                            </h2>
+                            <MessageSquare size={16} className="text-[#6b6b68]" />
+                        </div>
+                        <div className="relative group">
+                            <Search size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#6b6b68] group-focus-within:text-[#1a1a1a] transition-colors" />
                             <input
                                 type="text"
                                 placeholder={t('messages.search', language)}
-                                className="w-full pl-9 pr-4 py-2 bg-gray-100 border-none rounded-lg text-sm text-gray-900 focus:ring-2 focus:ring-blue-500/20 outline-none"
+                                className="w-full pl-10 pr-4 py-3 bg-[#fafaf8] border border-[#e8e8e4] rounded-md text-sm text-[#0f0f0e] placeholder:text-[#d0d0cc] focus:border-[#1a1a1a] focus:ring-0 outline-none transition-all"
                             />
                         </div>
                     </div>
-                    <div className="flex-1 overflow-y-auto">
+
+                    <div className="flex-1 overflow-y-auto p-4 space-y-3 scrollbar-hide bg-[#f4f4f2]/30">
                         {conversations.length > 0 ? (
                             conversations.map((conv) => {
                                 const isSelected = selectedConv?.id === conv.id
@@ -253,98 +218,142 @@ function MessagesContent() {
                                 const listingTitle = typeof conv.listing.title === 'string' ? conv.listing.title : (conv.listing.title[language] || conv.listing.title['en'])
 
                                 return (
-                                    <button
+                                    <motion.button
+                                        whileTap={{ scale: 0.98 }}
                                         key={conv.id}
                                         onClick={() => setSelectedConv(conv)}
-                                        className={`w-full p-4 flex gap-3 text-left transition-colors border-b border-gray-100/50 ${isSelected ? 'bg-white border-l-4 border-l-blue-600 shadow-sm' : 'hover:bg-gray-100/50'}`}
+                                        className={`w-full p-5 flex gap-5 text-left rounded-md transition-all relative border ${isSelected
+                                                ? 'bg-white border-[#e8e8e4] shadow-[0_8px_24px_rgba(0,0,0,0.04)] ring-1 ring-[#e8e8e4]'
+                                                : 'hover:bg-white/50 border-transparent hover:border-[#e8e8e4]'
+                                            }`}
                                     >
-                                        <div className="w-12 h-12 rounded-lg bg-gray-200 bg-cover bg-center flex-shrink-0" style={{ backgroundImage: `url(${conv.listing.image_url || 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80&w=200'})` }}></div>
-                                        <div className="flex-1 min-w-0">
-                                            <div className="font-bold text-gray-900 truncate text-sm">{listingTitle}</div>
-                                            <div className="text-xs text-blue-600 font-medium truncate mb-1">{otherParticipant?.full_name || t('messages.user', language)}</div>
-                                            <div className="text-[10px] text-gray-400 uppercase tracking-wider">{new Date(conv.created_at).toLocaleDateString()}</div>
+                                        <div
+                                            className="w-16 h-16 rounded-md bg-[#e8e8e4] bg-cover bg-center flex-shrink-0"
+                                            style={{ backgroundImage: `url(${conv.listing.image_url || '/placeholder-listing.jpg'})` }}
+                                        />
+                                        <div className="flex-1 min-w-0 flex flex-col justify-center">
+                                            <div className="font-bold text-[#0f0f0e] truncate text-[14px] uppercase tracking-wide mb-1">{listingTitle}</div>
+                                            <div className="text-[12px] text-[#6b6b68] font-medium truncate mb-2">
+                                                {otherParticipant?.full_name || t('messages.user', language)}
+                                            </div>
+                                            <div className="text-[10px] text-[#0050e6] font-bold uppercase tracking-[0.1em]">
+                                                {new Date(conv.created_at).toLocaleDateString()}
+                                            </div>
                                         </div>
-                                    </button>
+                                        {isSelected && <ChevronRight size={14} className="text-[#0050e6] mt-1" />}
+                                    </motion.button>
                                 )
                             })
                         ) : (
-                            <div className="p-8 text-center text-gray-400 text-sm">
-                                {t('messages.noConversations', language)}
+                            <div className="py-24 text-center space-y-4">
+                                <MessageSquare size={32} className="mx-auto text-[#d0d0cc]" />
+                                <p className="text-[12px] text-[#6b6b68] uppercase tracking-[0.1em] font-bold">
+                                    {t('messages.noConversations', language)}
+                                </p>
                             </div>
                         )}
                     </div>
                 </div>
 
-                {/* Chat Area */}
+                {/* Chat Area - Editorial Pure White */}
                 {selectedConv ? (
-                    <div className="flex-1 flex flex-col bg-white">
+                    <div className="flex-1 flex flex-col bg-white overflow-hidden">
                         {/* Chat Header */}
-                        <div className="p-4 border-b border-gray-100 flex items-center justify-between">
-                            <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-blue-600">
+                        <div className="p-6 border-b border-[#e8e8e4] flex items-center justify-between bg-white z-10">
+                            <div className="flex items-center gap-5">
+                                <div className="w-12 h-12 rounded-md bg-[#fafaf8] border border-[#e8e8e4] flex items-center justify-center text-[#1a1a1a]">
                                     <Building2 size={20} />
                                 </div>
-                                <div>
-                                    <h3 className="font-bold text-gray-900 leading-tight">
+                                <div className="space-y-0.5">
+                                    <h3 className="font-bold text-[#0f0f0e] text-lg tracking-tight uppercase">
                                         {typeof selectedConv.listing.title === 'string' ? selectedConv.listing.title : (selectedConv.listing.title[language] || selectedConv.listing.title['en'])}
                                     </h3>
-                                    <p className="text-xs text-gray-500">
-                                        {t('messages.chatWith', language)} <span className="text-blue-600 font-bold">{(user?.id === selectedConv.buyer_id ? selectedConv.seller : selectedConv.buyer)?.full_name || t('messages.user', language)}</span>
-                                    </p>
+                                    <div className="flex items-center gap-3">
+                                        <p className="text-[11px] text-[#6b6b68] font-bold uppercase tracking-widest">
+                                            {t('messages.chatWith', language)}: <span className="text-[#0050e6]">{(user?.id === selectedConv.buyer_id ? selectedConv.seller : selectedConv.buyer)?.full_name}</span>
+                                        </p>
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
-                        {/* Messages List */}
+                        {/* Messages List - Editorial Style */}
                         <div
                             ref={messagesContainerRef}
-                            className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50/20 scroll-smooth"
+                            className="flex-1 overflow-y-auto p-10 space-y-8 scrollbar-hide bg-[#fafaf8]/50"
                         >
-                            {messages.map((msg) => {
-                                const isMe = msg.sender_id === user?.id
-                                return (
-                                    <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
-                                        <div className={`max-w-[70%] p-3 rounded-2xl text-sm ${isMe ? 'bg-blue-600 text-white rounded-tr-none' : 'bg-white text-gray-800 border border-gray-100 shadow-sm rounded-tl-none'}`}>
-                                            {msg.content}
-                                            <div className={`text-[10px] mt-1 ${isMe ? 'text-blue-100' : 'text-gray-400'}`}>
-                                                {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            <AnimatePresence>
+                                {messages.map((msg) => {
+                                    const isMe = msg.sender_id === user?.id
+                                    return (
+                                        <motion.div
+                                            initial={{ opacity: 0, y: 10 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            key={msg.id}
+                                            className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}
+                                        >
+                                            <div className="max-w-[80%] space-y-2">
+                                                <div className={`px-6 py-4 rounded-md text-[15px] font-medium leading-relaxed border transition-all ${isMe
+                                                        ? 'bg-[#1a1a1a] text-white border-[#1a1a1a] shadow-[0_12px_32px_rgba(0,0,0,0.1)]'
+                                                        : 'bg-white text-[#0f0f0e] border-[#e8e8e4] shadow-[0_4px_12px_rgba(0,0,0,0.02)]'
+                                                    }`}>
+                                                    <p>{msg.content}</p>
+                                                </div>
+                                                <div className={`text-[10px] font-bold uppercase tracking-widest px-1 ${isMe ? 'text-right text-[#6b6b68]' : 'text-[#6b6b68]'}`}>
+                                                    {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                                </div>
                                             </div>
-                                        </div>
+                                        </motion.div>
+                                    )
+                                })}
+                            </AnimatePresence>
+                            {sending && (
+                                <div className="flex justify-end opacity-50">
+                                    <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[#6b6b68]">
+                                        <Loader2 size={10} className="animate-spin" />
+                                        Sending
                                     </div>
-                                )
-                            })}
+                                </div>
+                            )}
                         </div>
 
-                        {/* Input Area */}
-                        <form onSubmit={handleSendMessage} className="p-4 border-t border-gray-100 flex gap-2">
-                            <input
-                                type="text"
-                                value={newMessage}
-                                onChange={(e) => setNewMessage(e.target.value)}
-                                placeholder={t('messages.placeholder', language)}
-                                className="flex-1 px-4 py-3 rounded-xl bg-gray-100 border-none outline-none focus:ring-2 focus:ring-blue-500/20 text-sm text-gray-900"
-                            />
-                            <button
-                                type="submit"
-                                disabled={!newMessage.trim() || sending}
-                                className="bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-xl transition-all shadow-lg shadow-blue-600/20 disabled:opacity-50"
-                            >
-                                <Send size={20} />
-                            </button>
-                        </form>
+                        {/* Input Area - Editorial Style */}
+                        <div className="p-8 bg-white border-t border-[#e8e8e4]">
+                            <form onSubmit={handleSendMessage} className="relative flex items-center gap-4">
+                                <div className="relative flex-1">
+                                    <input
+                                        type="text"
+                                        value={newMessage}
+                                        onChange={(e) => setNewMessage(e.target.value)}
+                                        placeholder={t('messages.placeholder', language)}
+                                        className="w-full px-6 py-5 bg-[#fafaf8] border border-[#e8e8e4] rounded-md text-[14px] font-semibold text-[#0f0f0e] placeholder:text-[#d0d0cc] focus:border-[#1a1a1a] focus:ring-0 outline-none transition-all pr-20"
+                                    />
+                                    <button
+                                        type="submit"
+                                        disabled={!newMessage.trim() || sending}
+                                        className="absolute right-2 top-2 bottom-2 px-5 bg-[#1a1a1a] hover:bg-[#2a2a28] text-white rounded-[4px] font-bold transition-all disabled:opacity-20 flex items-center justify-center gap-2"
+                                    >
+                                        <span className="text-[11px] uppercase tracking-widest hidden md:block">Send</span>
+                                        <Send size={16} />
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
                     </div>
                 ) : (
-                    <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
-                        <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center text-gray-300 mb-4">
-                            <MessageSquare size={40} />
+                    <div className="flex-1 flex flex-col items-center justify-center p-16 text-center bg-[#fafaf8]/30">
+                        <div className="w-24 h-24 bg-white border border-[#e8e8e4] rounded-lg shadow-[0_12px_32px_rgba(0,0,0,0.03)] flex items-center justify-center text-[#d0d0cc] mb-10">
+                            <Sparkles size={40} className="animate-pulse" />
                         </div>
-                        <h3 className="text-lg font-bold text-gray-900">{t('messages.selectConversation', language)}</h3>
-                        <p className="text-sm text-gray-500 max-w-xs">
+                        <h3 className="text-2xl font-bold text-[#0f0f0e] tracking-tight uppercase mb-4">
+                            {t('messages.selectConversation', language)}
+                        </h3>
+                        <p className="text-[#6b6b68] max-w-sm text-sm font-medium leading-relaxed">
                             {t('messages.selectInstructions', language)}
                         </p>
                     </div>
                 )}
-            </div>
+            </motion.div>
         </main>
     )
 }
@@ -352,7 +361,7 @@ function MessagesContent() {
 export default function MessagesPage() {
     return (
         <Suspense fallback={
-            <main className="min-h-screen pt-32 px-6 max-w-7xl mx-auto bg-transparent">
+            <main className="min-h-screen pt-32 px-6 max-w-7xl mx-auto" style={{ backgroundColor: '#fafaf8' }}>
                 <ChatSkeleton />
             </main>
         }>

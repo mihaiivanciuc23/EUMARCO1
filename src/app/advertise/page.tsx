@@ -2,7 +2,7 @@
 
 import PageHeader from '@/components/layout/PageHeader'
 import { motion } from 'framer-motion'
-import { Check, Lock, Brain, LogIn, UserPlus, Plus, ShoppingCart } from 'lucide-react'
+import { Check, Lock, Brain, Plus, ShoppingCart, ArrowRight } from 'lucide-react'
 import { useLanguage } from '@/components/LanguageProvider'
 import { t } from '@/lib/translations'
 import { useAuth } from '@/components/AuthProvider'
@@ -11,7 +11,6 @@ import AddListingModal from '@/components/dashboard/listings/AddListingModal'
 import { ListingFormData } from '@/types/dashboard'
 import { createClient } from '@/utils/supabase/client'
 import Link from 'next/link'
-
 import { useAdmin } from '@/hooks/useAdmin'
 
 const supabase = createClient()
@@ -22,306 +21,312 @@ export default function AdvertisePage() {
     const { isAdmin } = useAdmin()
     const [isAddModalOpen, setIsAddModalOpen] = useState(false)
     const [isBuyerOnly, setIsBuyerOnly] = useState(false)
+    const [hasBuyerPackage, setHasBuyerPackage] = useState(false)
     const [hasSellerAddon, setHasSellerAddon] = useState(false)
+    const [modalCategory, setModalCategory] = useState('companies')
     const [checkingRole, setCheckingRole] = useState(true)
-
-    const [listingCount, setListingCount] = useState<number | null>(null)
-    const [existingListing, setExistingListing] = useState<any | null>(null)
+    const [existingSellerListing, setExistingSellerListing] = useState<any | null>(null)
+    const [existingInvestorListing, setExistingInvestorListing] = useState<any | null>(null)
+    const [editingListing, setEditingListing] = useState<any | null>(null)
 
     useEffect(() => {
         async function checkRoleAndLimit() {
-            if (!user) {
-                setCheckingRole(false)
-                return
-            }
-
+            if (!user) { setCheckingRole(false); return }
             const { data } = await supabase
-                .from('subscriptions')
-                .select('package_id, has_seller_addon')
-                .eq('user_id', user.id)
-                .eq('status', 'active')
-                .gt('end_date', new Date().toISOString())
-
+                .from('subscriptions').select('package_id, has_seller_addon')
+                .eq('user_id', user.id).eq('status', 'active').gt('end_date', new Date().toISOString())
             if (data && data.length > 0) {
                 const hasSeller = data.some(s => s.package_id.includes('seller') || s.package_id.includes('franchise') || s.has_seller_addon)
                 const hasBuyer = data.some(s => s.package_id.includes('buyer'))
+                setHasBuyerPackage(hasBuyer)
                 setHasSellerAddon(data.some(s => s.has_seller_addon))
                 setIsBuyerOnly(hasBuyer && !hasSeller)
             }
             setCheckingRole(false)
-
-            // 2. Check Listing Limit
-            const { data: listings, count, error } = await supabase
-                .from('listings')
-                .select('*', { count: 'exact' })
+            // Fetch all user listings, then split client-side
+            // (avoids PostgreSQL NULL != 'investors' issue)
+            const { data: allUserListings } = await supabase
+                .from('listings').select('*')
                 .eq('user_id', user.id)
-                .limit(1)
-
-            if (!error && count !== null) {
-                setListingCount(count)
-                if (listings && listings.length > 0) {
-                    setExistingListing(listings[0])
-                }
-                console.log('[AdvertisePage] Listing count:', count)
+                .order('created_at', { ascending: false })
+            if (allUserListings) {
+                const seller = allUserListings.find(l => l.category !== 'investors')
+                const investor = allUserListings.find(l => l.category === 'investors')
+                if (seller) setExistingSellerListing(seller)
+                if (investor) setExistingInvestorListing(investor)
             }
         }
         checkRoleAndLimit()
     }, [user])
 
     const handleEditSubmit = async (data: ListingFormData) => {
-        if (!existingListing) return
-
-        const { error } = await supabase
-            .from('listings')
-            .update({
-                title: { en: data.title },
-                description: { en: data.description },
-                price: data.price,
-                location: { en: data.location },
-                industry: { en: data.industry },
-                category: data.category,
-                company_name: data.company_name,
-                cui: data.cui,
-                years_in_business: data.years_in_business ? parseInt(data.years_in_business) : null,
-                revenue_annual: data.revenue_annual,
-                ebitda: data.ebitda,
-                employees: data.employees ? parseInt(data.employees) : null,
-                image_url: data.image,
-                visibility: data.visibility || 'public',
-                gallery_urls: data.gallery_urls
-            })
-            .eq('id', existingListing.id)
-
-        if (error) {
-            console.error('Error updating listing:', error)
-            alert('Error updating listing: ' + error.message)
-        } else {
-            alert('Listing updated successfully!')
-            setIsAddModalOpen(false)
-            // Refresh data logic could be here if needed
-        }
+        if (!editingListing) return
+        const { error } = await supabase.from('listings').update({
+            title: { en: data.title }, description: { en: data.description }, price: data.price,
+            location: { en: data.location }, industry: { en: data.industry }, category: data.category,
+            company_name: data.company_name, cui: data.cui,
+            years_in_business: data.years_in_business ? parseInt(data.years_in_business.toString().replace('range', ''), 10) : null,
+            revenue_annual: data.revenue_annual, ebitda: data.ebitda,
+            employees: data.employees ? parseInt(data.employees.toString().replace('range', ''), 10) : null,
+            image_url: data.image, visibility: data.visibility || 'public', gallery_urls: data.gallery_urls,
+        }).eq('id', editingListing.id)
+        if (error) alert('Error: ' + error.message)
+        else { alert('Updated!'); setIsAddModalOpen(false); setEditingListing(null) }
     }
 
     const handleAddListing = async (data: ListingFormData) => {
-        if (!user) {
-            alert('Please log in to submit a listing.')
-            return
-        }
-
-        if (!isAdmin && listingCount !== null && listingCount >= 1) {
-            alert(language === 'ro' ? 'Limita de anunțuri atinsă (Max 1).' : 'Listing limit reached (Max 1).')
-            return
-        }
-
-        const { error } = await supabase
-            .from('listings')
-            .insert({
-                user_id: user.id,
-                title: { en: data.title },
-                description: { en: data.description },
-                price: data.price,
-                location: { en: data.location },
-                industry: { en: data.industry },
-                category: data.category, // Ensure category is passed if it exists in schema, otherwise might error if column missing. Assuming it exists or is optional.
-                status: 'pending',
-                is_verified: false,
-                company_name: data.company_name,
-                cui: data.cui,
-                years_in_business: data.years_in_business ? parseInt(data.years_in_business) : null,
-                revenue_annual: data.revenue_annual,
-                ebitda: data.ebitda,
-                employees: data.employees ? parseInt(data.employees) : null,
-                image_url: data.image,
-                visibility: data.visibility || 'public',
-                gallery_urls: data.gallery_urls
-            })
-
-        if (error) {
-            console.error('Error adding listing:', error)
-            alert('Error adding listing: ' + error.message)
-        } else {
-            alert('Listing submitted successfully! It will appear on the site once approved.')
+        if (!user) { alert('Please log in.'); return }
+        const isInvestor = data.category === 'investors'
+        const alreadyHas = isInvestor ? existingInvestorListing : existingSellerListing
+        if (!isAdmin && alreadyHas) { alert(t('advertisePage.limitReachedAlert', language)); return }
+        const { error } = await supabase.from('listings').insert({
+            user_id: user.id, title: { en: data.title }, description: { en: data.description }, price: data.price,
+            location: { en: data.location }, industry: { en: data.industry }, category: data.category,
+            status: 'pending', is_verified: false, company_name: data.company_name, cui: data.cui,
+            years_in_business: data.years_in_business ? parseInt(data.years_in_business.toString().replace('range', ''), 10) : null,
+            revenue_annual: data.revenue_annual, ebitda: data.ebitda,
+            employees: data.employees ? parseInt(data.employees.toString().replace('range', ''), 10) : null,
+            image_url: data.image, visibility: data.visibility || 'public', gallery_urls: data.gallery_urls,
+        })
+        if (error) alert('Error: ' + error.message)
+        else {
+            alert('Submitted! Pending approval.');
+            if (isInvestor) setExistingInvestorListing(null) // will re-fetch on next render
+            else setExistingSellerListing(null)
             setIsAddModalOpen(false)
         }
     }
 
+    const cards = [
+        {
+            label: 'SELLER',
+            icon: Plus,
+            iconColor: '#0050e6',
+            iconBg: '#f0f4ff',
+            titleKey: 'advertisePage.sellBusiness',
+            descKey: 'advertisePage.sellBusinessDesc',
+            footerKey: 'advertisePage.requiresSeller',
+            renderCTA: () => {
+                if (!user) return (
+                    <Link href="/register" className="btn btn-primary w-full justify-center" style={{ height: 48 }}>
+                        {t('advertisePage.startNowBtn', language)}
+                    </Link>
+                )
+                if (isBuyerOnly) return (
+                    <div className="py-3 px-4 text-xs font-semibold text-center"
+                        style={{ backgroundColor: '#fffbeb', border: '1px solid #fde68a', borderRadius: '4px', color: '#92400e' }}>
+                        {t('advertisePage.buyerRoleWarning', language)}
+                    </div>
+                )
+                if (existingSellerListing) return (
+                    <div className="space-y-2 w-full">
+                        <div className="py-2 px-3 text-xs font-semibold text-center"
+                            style={{ backgroundColor: '#f0f4ff', border: '1px solid #c7d7ff', borderRadius: '4px', color: '#0050e6' }}>
+                            {t('advertisePage.activeListingNotice', language)}
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                            <a href={`/listings?id=${existingSellerListing.id}`} target="_blank" rel="noopener noreferrer"
+                                className="btn btn-outline text-xs h-10 justify-center">
+                                {t('advertisePage.viewListingBtn', language)}
+                            </a>
+                            <button onClick={() => { setModalCategory('companies'); setEditingListing(existingSellerListing); setIsAddModalOpen(true) }}
+                                className="btn btn-primary text-xs h-10 justify-center">
+                                {t('advertisePage.editListingBtn', language)}
+                            </button>
+                        </div>
+                    </div>
+                )
+                return (
+                    <button
+                        onClick={() => { setModalCategory('companies'); setEditingListing(null); setIsAddModalOpen(true) }}
+                        className="btn btn-primary w-full justify-center" style={{ height: 48 }}>
+                        {t('listings.postListing', language)}
+                    </button>
+                )
+            }
+        },
+        {
+            label: 'FRANCHISE',
+            icon: Brain,
+            iconColor: '#0050e6',
+            iconBg: '#f4f4f2',
+            titleKey: 'advertisePage.expandFranchise',
+            descKey: 'advertisePage.expandFranchiseDesc',
+            footerKey: 'advertisePage.dedicatedFranchisors',
+            dark: true,
+            renderCTA: () => (
+                <Link href="/packages" className="btn w-full justify-center" style={{ height: 48, backgroundColor: '#fafaf8', color: '#0f0f0e' }}>
+                    {t('advertisePage.viewFranchisePackagesBtn', language)}
+                </Link>
+            )
+        },
+        {
+            label: 'BUYER / INVESTOR',
+            icon: ShoppingCart,
+            iconColor: '#1a8a5a',
+            iconBg: '#f0fff4',
+            titleKey: 'advertisePage.areYouInvestor',
+            descKey: 'advertisePage.investorDesc',
+            footerKey: 'advertisePage.requiresBuyer',
+            renderCTA: () => {
+                if (user && hasBuyerPackage) {
+                    if (existingInvestorListing) return (
+                        <div className="space-y-2 w-full">
+                            <div className="py-2 px-3 text-xs font-semibold text-center"
+                                style={{ backgroundColor: '#f0fff4', border: '1px solid #bbf7d0', borderRadius: '4px', color: '#1a8a5a' }}>
+                                {t('advertisePage.activeListingNotice', language)}
+                            </div>
+                            <div className="grid grid-cols-2 gap-2">
+                                <Link href="/listings?tab=investors" className="btn btn-outline text-xs h-10 justify-center">
+                                    {t('advertisePage.viewOffersBtn', language)}
+                                </Link>
+                                <button onClick={() => { setModalCategory('investors'); setEditingListing(existingInvestorListing); setIsAddModalOpen(true) }}
+                                    className="btn btn-primary text-xs h-10 justify-center" style={{ backgroundColor: '#1a8a5a' }}>
+                                    {t('advertisePage.editListingBtn', language)}
+                                </button>
+                            </div>
+                        </div>
+                    )
+                    return (
+                        <div className="space-y-2 w-full">
+                            <button
+                                onClick={() => { setModalCategory('investors'); setEditingListing(null); setIsAddModalOpen(true) }}
+                                className="btn btn-primary w-full justify-center" style={{ height: 48 }}>
+                                {t('advertisePage.postInvestorAdBtn', language)}
+                            </button>
+                            <Link href="/listings" className="btn btn-outline w-full justify-center text-xs" style={{ height: 40 }}>
+                                {t('advertisePage.viewOffersBtn', language)}
+                            </Link>
+                        </div>
+                    )
+                }
+                return (
+                    <Link href="/packages" className="btn btn-primary w-full justify-center" style={{ height: 48 }}>
+                        {t('advertisePage.discoverPackagesBtn', language)}
+                    </Link>
+                )
+            }
+        },
+    ]
+
     return (
-        <div className="min-h-screen bg-navy-950">
+        <div style={{ minHeight: '100vh', backgroundColor: '#fafaf8' }}>
             <PageHeader
                 title={t('advertise.title', language)}
                 accentText={t('advertise.badge', language)}
                 description={t('advertise.description', language)}
             />
 
-            <section className="pb-24 px-6 container mx-auto">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16 -mt-8 relative z-20">
-                    <div className="bg-white p-6 rounded-xl flex items-center gap-4 shadow-lg border border-slate-100">
-                        <Check className="text-green-500" /> <span className="text-blue-950 font-bold">{t('advertise.benefit1', language)}</span>
-                    </div>
-                    <div className="bg-white p-6 rounded-xl flex items-center gap-4 shadow-lg border border-slate-100">
-                        <Lock className="text-blue-900/40" /> <span className="text-blue-950 font-bold">{t('advertise.benefit2', language)}</span>
-                    </div>
-                    <div className="bg-white p-6 rounded-xl flex items-center gap-4 shadow-lg border border-slate-100">
-                        <Brain className="text-purple-500" /> <span className="text-blue-950 font-bold">{t('advertise.benefit3', language)}</span>
-                    </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto mb-16">
-                    {/* Seller Path */}
-                    <motion.div
-                        initial={{ opacity: 0, x: -20 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true }}
-                        className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-xl flex flex-col items-center text-center"
-                    >
-                        <div className="w-20 h-20 bg-blue-100 rounded-3xl flex items-center justify-center text-blue-600 mb-6">
-                            <Plus size={40} strokeWidth={2.5} />
-                        </div>
-                        <h3 className="text-2xl font-black text-blue-950 mb-4">
-                            {language === 'ro' ? 'Vinde o Afacere' : 'Sell a Business'}
-                        </h3>
-                        <p className="text-blue-900/60 mb-8 font-medium">
-                            {language === 'ro'
-                                ? 'Cauți un investitor strategic sau vrei să vinzi compania? Publică un anunț și ajunge la mii de investitori verificați.'
-                                : 'Looking for a strategic investor or want to sell your company? Post an ad and reach thousands of verified investors.'}
-                        </p>
-                        {user ? (
-                            <div className="w-full">
-                                {isBuyerOnly ? (
-                                    <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-2xl text-yellow-800 text-sm font-medium mb-2">
-                                        {language === 'ro'
-                                            ? 'Contul tău are rol de Cumpărător. Doar Vânzătorii pot publica anunțuri.'
-                                            : 'Your account has a Buyer role. Only Sellers can post listings.'}
-                                    </div>
-                                ) : (
-                                    <div className="flex flex-col gap-2">
-                                        <motion.button
-                                            whileHover={!isAdmin && listingCount && listingCount >= 1 ? {} : { scale: 1.05 }}
-                                            whileTap={!isAdmin && listingCount && listingCount >= 1 ? {} : { scale: 0.95 }}
-                                            onClick={() => setIsAddModalOpen(true)}
-                                            disabled={!!(!isAdmin && listingCount && listingCount >= 1 && !existingListing)}
-                                            className={`w-full py-4 rounded-2xl font-black shadow-lg transition-all ${!isAdmin && listingCount && listingCount >= 1
-                                                ? 'hidden'
-                                                : 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-blue-500/20'
-                                                }`}
-                                        >
-                                            {t('listings.postListing', language)}
-                                        </motion.button>
-
-                                        {listingCount && listingCount >= 1 && existingListing && (
-                                            <div className="flex flex-col gap-2 w-full">
-                                                <div className="p-3 bg-blue-50 border border-blue-100 rounded-xl mb-2 text-center">
-                                                    <p className="text-xs text-blue-800 font-bold">
-                                                        {language === 'ro' ? 'Ai deja un anunț activ.' : 'You already have an active listing.'}
-                                                    </p>
-                                                </div>
-
-                                                <div className="grid grid-cols-2 gap-2">
-                                                    <a
-                                                        href={`/listings?id=${existingListing.id}`}
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className="flex items-center justify-center gap-2 py-3 bg-white border-2 border-blue-600 text-blue-600 rounded-xl font-bold hover:bg-blue-50 transition-colors"
-                                                    >
-                                                        {language === 'ro' ? 'Vezi' : 'View'}
-                                                    </a>
-                                                    <button
-                                                        onClick={() => setIsAddModalOpen(true)}
-                                                        className="flex items-center justify-center gap-2 py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition-colors shadow-lg shadow-blue-600/20"
-                                                    >
-                                                        {language === 'ro' ? 'Editează' : 'Edit'}
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        )}
-                                    </div>
-                                )}
+            {/* Benefits strip */}
+            <div style={{ backgroundColor: '#f4f4f2', borderBottom: '1px solid #e8e8e4' }}>
+                <div className="container mx-auto px-6" style={{ maxWidth: '1320px' }}>
+                    <div className="grid grid-cols-1 md:grid-cols-3">
+                        {[
+                            { icon: Check, text: t('advertise.benefit1', language), color: '#1a8a5a' },
+                            { icon: Lock, text: t('advertise.benefit2', language), color: '#6b6b68' },
+                            { icon: Brain, text: t('advertise.benefit3', language), color: '#0050e6' },
+                        ].map(({ icon: Icon, text, color }, i) => (
+                            <div
+                                key={i}
+                                className="flex items-center gap-3 py-5 px-6"
+                                style={{ borderRight: i < 2 ? '1px solid #e8e8e4' : 'none' }}
+                            >
+                                <Icon size={16} style={{ color, flexShrink: 0 }} strokeWidth={1.5} />
+                                <span style={{ fontSize: '0.875rem', fontWeight: 600, color: '#0f0f0e' }}>{text}</span>
                             </div>
-                        ) : (
-                            <Link href="/register" className="w-full bg-blue-600 text-white py-4 rounded-2xl font-black shadow-lg shadow-blue-500/20 text-center">
-                                {language === 'ro' ? 'Începe Acum' : 'Start Now'}
-                            </Link>
-                        )}
-                        <p className="mt-4 text-[10px] text-blue-900/40 uppercase tracking-widest font-black">
-                            {language === 'ro' ? 'Necesită Pachet Seller' : 'Requires Seller Package'}
-                        </p>
-                    </motion.div>
-
-                    {/* Franchisor Path */}
-                    <motion.div
-                        initial={{ opacity: 0, x: 20 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true }}
-                        className="bg-navy-900 p-8 rounded-[2.5rem] border border-white/5 shadow-xl flex flex-col items-center text-center text-white"
-                    >
-                        <div className="w-20 h-20 bg-accent/20 rounded-3xl flex items-center justify-center text-accent mb-6">
-                            <Brain size={40} strokeWidth={2.5} />
-                        </div>
-                        <h3 className="text-2xl font-black mb-4">
-                            {language === 'ro' ? 'Extinde o Franciză' : 'Expand a Franchise'}
-                        </h3>
-                        <p className="text-blue-100/60 mb-8 font-medium">
-                            {language === 'ro'
-                                ? 'Ai un concept de succes și vrei să-l transformi într-o rețea europeană? Găsește parteneri de franciză aici.'
-                                : 'Have a successful concept and want to turn it into a European network? Find franchise partners here.'}
-                        </p>
-                        <Link href="/packages" className="w-full bg-white text-navy-950 py-4 rounded-2xl font-black shadow-lg shadow-white/10 text-center">
-                            {language === 'ro' ? 'Vezi Pachete Franciză' : 'View Franchise Packages'}
-                        </Link>
-                        <p className="mt-4 text-[10px] text-accent font-black uppercase tracking-widest">
-                            {language === 'ro' ? 'Dedicated Franchisors' : 'Dedicated Franchisors'}
-                        </p>
-                    </motion.div>
-                </div>
-
-                {/* Buyer Role Prompt */}
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    className="max-w-3xl mx-auto bg-blue-50/50 p-8 rounded-3xl text-center border border-blue-100"
-                >
-                    <div className="flex items-center justify-center gap-3 mb-4 text-blue-600">
-                        <ShoppingCart size={24} />
-                        <h3 className="text-xl font-bold">
-                            {language === 'ro' ? 'Ești Investitor?' : 'Are you an Investor?'}
-                        </h3>
+                        ))}
                     </div>
-                    <p className="text-blue-900/60 mb-6 font-medium text-sm">
-                        {language === 'ro'
-                            ? 'Dacă vrei să vezi datele financiare detaliate ale companiilor și să contactezi vnzătorii, ai nevoie de un pachet de Cumpărător (Buyer).'
-                            : 'If you want to view detailed financial data of companies and contact sellers, you need a Buyer package.'}
-                    </p>
-                    <Link href="/packages" className="inline-flex items-center gap-2 text-blue-600 font-black hover:gap-3 transition-all">
-                        {language === 'ro' ? 'Vezi Oferte Investitori' : 'View Investor Offers'}
-                        <span className="text-xl">→</span>
-                    </Link>
-                </motion.div>
+                </div>
+            </div>
+
+            {/* Path cards */}
+            <section className="py-20 px-6">
+                <div className="container mx-auto" style={{ maxWidth: '1320px' }}>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        {cards.map((card, i) => (
+                            <motion.div
+                                key={i}
+                                initial={{ opacity: 0, y: 20 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ delay: i * 0.08, duration: 0.4 }}
+                                className="flex flex-col"
+                                style={{
+                                    backgroundColor: card.dark ? '#0f0f0e' : '#ffffff',
+                                    border: `1px solid ${card.dark ? '#2a2a28' : '#e8e8e4'}`,
+                                    borderRadius: '6px',
+                                    padding: '2rem',
+                                    transition: 'box-shadow 200ms, transform 200ms',
+                                }}
+                                onMouseEnter={e => {
+                                    (e.currentTarget as HTMLDivElement).style.boxShadow = '0 8px 32px rgba(0,0,0,0.08)'
+                                        ; (e.currentTarget as HTMLDivElement).style.transform = 'translateY(-2px)'
+                                }}
+                                onMouseLeave={e => {
+                                    (e.currentTarget as HTMLDivElement).style.boxShadow = 'none'
+                                        ; (e.currentTarget as HTMLDivElement).style.transform = 'translateY(0)'
+                                }}
+                            >
+                                {/* Icon */}
+                                <div
+                                    className="w-12 h-12 flex items-center justify-center mb-5 flex-shrink-0"
+                                    style={{ backgroundColor: card.dark ? '#1a1a18' : card.iconBg, borderRadius: '4px', border: `1px solid ${card.dark ? '#2a2a28' : '#e8e8e4'}` }}
+                                >
+                                    <card.icon size={20} strokeWidth={1.5} style={{ color: card.dark ? '#6b6b68' : card.iconColor }} />
+                                </div>
+
+                                <span
+                                    className={card.dark ? '' : 'label'}
+                                    style={card.dark ? { fontSize: '0.6875rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#6b6b68', marginBottom: '1rem', display: 'block' } : { marginBottom: '1rem', display: 'block' }}
+                                >
+                                    {card.label}
+                                </span>
+
+                                <h3 style={{ fontSize: '1.125rem', fontWeight: 700, color: card.dark ? '#fafaf8' : '#0f0f0e', letterSpacing: '-0.01em', marginBottom: '0.75rem' }}>
+                                    {t(card.titleKey, language)}
+                                </h3>
+
+                                <p style={{ fontSize: '0.875rem', color: '#6b6b68', lineHeight: 1.7, marginBottom: '1.75rem', flexGrow: 1 }}>
+                                    {t(card.descKey, language)}
+                                </p>
+
+                                <div className="mt-auto space-y-3">
+                                    {card.renderCTA()}
+                                </div>
+
+                                <p style={{ fontSize: '0.6875rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#6b6b68', marginTop: '1rem', textAlign: 'center' }}>
+                                    {t(card.footerKey, language)}
+                                </p>
+                            </motion.div>
+                        ))}
+                    </div>
+                </div>
             </section>
 
             <AddListingModal
                 isOpen={isAddModalOpen}
-                onClose={() => setIsAddModalOpen(false)}
-                onSubmit={existingListing ? handleEditSubmit : handleAddListing}
-                initialData={existingListing ? {
-                    title: existingListing.title?.en || existingListing.title,
-                    description: existingListing.description?.en || existingListing.description,
-                    price: existingListing.price,
-                    location: existingListing.location?.en || existingListing.location,
-                    industry: existingListing.industry?.en || existingListing.industry,
-                    category: existingListing.category || 'Business for Sale',
-                    company_name: existingListing.company_name,
-                    cui: existingListing.cui,
-                    years_in_business: existingListing.years_in_business?.toString(),
-                    revenue_annual: existingListing.revenue_annual,
-                    ebitda: existingListing.ebitda,
-                    employees: existingListing.employees?.toString(),
-                    image: existingListing.image_url,
-                    visibility: existingListing.visibility || 'public',
-                    gallery_urls: existingListing.gallery_urls
+                onClose={() => { setIsAddModalOpen(false); setEditingListing(null) }}
+                onSubmit={editingListing ? handleEditSubmit : handleAddListing}
+                initialData={editingListing ? {
+                    title: editingListing.title?.en || editingListing.title,
+                    description: editingListing.description?.en || editingListing.description,
+                    price: editingListing.price,
+                    location: editingListing.location?.en || editingListing.location,
+                    industry: editingListing.industry?.en || editingListing.industry,
+                    category: editingListing.category || 'Business for Sale',
+                    company_name: editingListing.company_name,
+                    cui: editingListing.cui,
+                    years_in_business: editingListing.years_in_business ? `range${editingListing.years_in_business.toString().replace('range', '')}` : undefined,
+                    revenue_annual: editingListing.revenue_annual,
+                    ebitda: editingListing.ebitda,
+                    employees: editingListing.employees ? `range${editingListing.employees.toString().replace('range', '')}` : undefined,
+                    image: editingListing.image_url,
+                    visibility: editingListing.visibility || 'public',
+                    gallery_urls: editingListing.gallery_urls,
                 } : undefined}
-                isEditing={!!existingListing}
+                isEditing={!!editingListing}
                 hasSellerAddon={hasSellerAddon}
+                defaultCategory={modalCategory}
             />
         </div>
     )

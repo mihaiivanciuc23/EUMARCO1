@@ -5,7 +5,7 @@ import { useAuth } from '@/components/AuthProvider'
 import { useLanguage } from '@/components/LanguageProvider'
 import { t } from '@/lib/translations'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Star, Send, MessageCircle, CheckCircle, Loader2, Trash2 } from 'lucide-react'
+import { Star, Send, MessageCircle, CheckCircle, Loader2, Trash2, ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import PageHeader from '@/components/layout/PageHeader'
 import { createClient } from '@/utils/supabase/client'
@@ -17,6 +17,37 @@ interface Review {
     rating: number
     comment: string
     created_at: string
+}
+
+function StarRating({ rating, hoverRating, onRate, onHover, onLeave, size = 32 }: {
+    rating: number, hoverRating?: number, onRate?: (n: number) => void,
+    onHover?: (n: number) => void, onLeave?: () => void, size?: number
+}) {
+    return (
+        <div className="flex gap-1.5">
+            {[1, 2, 3, 4, 5].map(star => {
+                const filled = star <= (hoverRating ?? rating)
+                return onRate ? (
+                    <button key={star} type="button"
+                        onClick={() => onRate(star)}
+                        onMouseEnter={() => onHover?.(star)}
+                        onMouseLeave={() => onLeave?.()}
+                        style={{ transition: 'transform 120ms' }}
+                        onMouseDown={e => (e.currentTarget.style.transform = 'scale(0.9)')}
+                        onMouseUp={e => (e.currentTarget.style.transform = 'scale(1)')}
+                    >
+                        <Star size={size} strokeWidth={1.5}
+                            style={{ color: filled ? '#f59e0b' : '#d0d0cc', fill: filled ? '#f59e0b' : 'transparent', transition: 'color 120ms, fill 120ms' }}
+                        />
+                    </button>
+                ) : (
+                    <Star key={star} size={size} strokeWidth={1.5}
+                        style={{ color: filled ? '#f59e0b' : '#e8e8e4', fill: filled ? '#f59e0b' : 'transparent' }}
+                    />
+                )
+            })}
+        </div>
+    )
 }
 
 export default function ReviewPage() {
@@ -32,225 +63,193 @@ export default function ReviewPage() {
 
     const supabase = createClient()
 
-    useEffect(() => {
-        fetchReviews()
-    }, [])
+    useEffect(() => { fetchReviews() }, [])
 
     const fetchReviews = async () => {
         try {
-            const { data, error } = await supabase
-                .from('reviews')
-                .select('*')
-                .order('created_at', { ascending: false })
-
+            const { data, error } = await supabase.from('reviews').select('*').order('created_at', { ascending: false })
             if (error) throw error
             if (data) setReviews(data)
-        } catch (error) {
-            console.error('Error fetching reviews:', error)
-        } finally {
-            setFetching(false)
-        }
+        } catch (e) { console.error(e) } finally { setFetching(false) }
     }
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
-
-        if (!user) return
-        if (rating === 0 || comment.trim() === '') return
-
+        if (!user || rating === 0 || !comment.trim()) return
         setSubmitting(true)
-
         try {
-            // Get user name (from metadata or email)
             const userName = user.user_metadata?.full_name || user.email?.split('@')[0] || 'Anonymous'
-
-            const { data, error } = await supabase
-                .from('reviews')
-                .insert({
-                    user_id: user.id,
-                    user_name: userName,
-                    rating,
-                    comment: comment.trim()
-                })
-                .select()
-                .single()
-
+            const { data, error } = await supabase.from('reviews').insert({
+                user_id: user.id, user_name: userName, rating, comment: comment.trim()
+            }).select().single()
             if (error) throw error
-
             if (data) {
                 setReviews([data, ...reviews])
-                setRating(0)
-                setComment('')
-                setShowSuccess(true)
+                setRating(0); setComment(''); setShowSuccess(true)
                 setTimeout(() => setShowSuccess(false), 3000)
             }
-        } catch (error) {
-            console.error('Error submitting review:', error)
+        } catch (e) {
+            console.error(e)
             alert(t('review.errorSending', language) || 'Error sending review')
-        } finally {
-            setSubmitting(false)
-        }
+        } finally { setSubmitting(false) }
     }
 
-    // Function to delete own review (optional, if we want inline deletion)
     const handleDelete = async (reviewId: string) => {
         if (!user) return
-        if (!confirm('Are you sure you want to delete this review?')) return
-
+        if (!confirm('Delete this review?')) return
         try {
-            const { error } = await supabase
-                .from('reviews')
-                .delete()
-                .eq('id', reviewId)
-                .eq('user_id', user.id) // Security check
-
+            const { error } = await supabase.from('reviews').delete().eq('id', reviewId).eq('user_id', user.id)
             if (error) throw error
-
             setReviews(reviews.filter(r => r.id !== reviewId))
-        } catch (error) {
-            console.error('Error deleting review:', error)
-        }
+        } catch (e) { console.error(e) }
+    }
+
+    // Rating label helper
+    const ratingLabels = ['', '★ Poor', '★★ Fair', '★★★ Good', '★★★★ Very Good', '★★★★★ Excellent']
+    const activeRating = hoverRating || rating
+
+    const inputStyle: React.CSSProperties = {
+        width: '100%', padding: '0.75rem 1rem', fontSize: '0.9375rem',
+        color: '#0f0f0e', backgroundColor: '#fafaf8',
+        border: '1px solid #e8e8e4', borderRadius: '6px', outline: 'none',
+        transition: 'border-color 200ms', resize: 'none',
     }
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-[#1a1442] via-[#2d1b69] to-[#4a5fd9] relative overflow-hidden">
-            {/* Animated Background Orbs */}
-            <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                <motion.div
-                    className="absolute top-1/4 -left-1/4 w-96 h-96 bg-purple-500/20 rounded-full blur-[100px]"
-                    animate={{
-                        scale: [1, 1.2, 1],
-                        x: [0, 50, 0],
-                    }}
-                    transition={{
-                        duration: 8,
-                        repeat: Infinity,
-                        ease: "easeInOut"
-                    }}
-                />
-            </div>
-
+        <div style={{ minHeight: '100vh', backgroundColor: '#fafaf8' }}>
             <PageHeader
                 title={t('review.title', language)}
                 accentText={t('review.title', language).split(' ')[1] || 'Reviews'}
                 description={t('review.description', language)}
             />
 
-            <section className="pb-24 px-6 container mx-auto relative z-10">
-                <div className="max-w-4xl mx-auto">
+            <section className="py-20 px-6">
+                <div className="container mx-auto" style={{ maxWidth: '900px' }}>
 
-                    {/* Review Submission Form */}
+                    {/* ── Submission form ── */}
                     {!loading && (
                         <motion.div
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.4 }}
                             className="mb-16"
                         >
                             {user ? (
-                                <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-8 shadow-2xl border border-white/20">
+                                <div
+                                    style={{
+                                        backgroundColor: '#ffffff',
+                                        border: '1px solid #e8e8e4',
+                                        borderRadius: '6px',
+                                        padding: '2.5rem',
+                                    }}
+                                >
                                     <div className="flex items-center gap-3 mb-6">
-                                        <MessageCircle className="text-purple-400" size={28} />
-                                        <h2 className="text-2xl font-bold text-white">{t('review.leaveReview', language)}</h2>
+                                        <MessageCircle size={20} strokeWidth={1.5} style={{ color: '#0050e6' }} />
+                                        <h2 style={{ fontSize: '1.125rem', fontWeight: 700, color: '#0f0f0e' }}>
+                                            {t('review.leaveReview', language)}
+                                        </h2>
                                     </div>
 
                                     <form onSubmit={handleSubmit} className="space-y-6">
-                                        {/* Star Rating */}
+                                        {/* Star rating */}
                                         <div>
-                                            <label className="block text-sm font-medium mb-3 text-white">
-                                                {t('review.yourRating', language)}
-                                            </label>
-                                            <div className="flex gap-2">
-                                                {[1, 2, 3, 4, 5].map((star) => (
-                                                    <button
-                                                        key={star}
-                                                        type="button"
-                                                        onClick={() => setRating(star)}
-                                                        onMouseEnter={() => setHoverRating(star)}
-                                                        onMouseLeave={() => setHoverRating(0)}
-                                                        className="transition-transform hover:scale-110"
-                                                    >
-                                                        <Star
-                                                            size={40}
-                                                            className={`${star <= (hoverRating || rating)
-                                                                ? 'fill-yellow-400 text-yellow-400'
-                                                                : 'text-white/30'
-                                                                } transition-colors`}
-                                                        />
-                                                    </button>
-                                                ))}
+                                            <div className="label mb-3">{t('review.yourRating', language)}</div>
+                                            <div className="flex items-center gap-4">
+                                                <StarRating
+                                                    rating={rating} hoverRating={hoverRating}
+                                                    onRate={setRating} onHover={setHoverRating} onLeave={() => setHoverRating(0)}
+                                                    size={30}
+                                                />
+                                                {activeRating > 0 && (
+                                                    <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#6b6b68', letterSpacing: '0.05em' }}>
+                                                        {ratingLabels[activeRating]}
+                                                    </span>
+                                                )}
                                             </div>
                                         </div>
 
                                         {/* Comment */}
                                         <div>
-                                            <label htmlFor="comment" className="block text-sm font-medium mb-2 text-white">
+                                            <label htmlFor="comment" className="label" style={{ display: 'block', marginBottom: '0.5rem' }}>
                                                 {t('review.yourReview', language)}
                                             </label>
                                             <textarea
-                                                id="comment"
-                                                value={comment}
-                                                onChange={(e) => setComment(e.target.value)}
-                                                required
-                                                rows={4}
+                                                id="comment" value={comment}
+                                                onChange={e => setComment(e.target.value)}
+                                                required rows={4}
                                                 placeholder={t('review.placeholder', language)}
-                                                className="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 focus:border-purple-400 focus:ring-2 focus:ring-purple-400/50 outline-none transition-all text-white placeholder-white/40"
+                                                style={inputStyle}
+                                                onFocus={e => (e.currentTarget.style.borderColor = '#0050e6')}
+                                                onBlur={e => (e.currentTarget.style.borderColor = '#e8e8e4')}
                                             />
                                         </div>
 
-                                        {/* Submit Button */}
+                                        {/* Success banner */}
+                                        <AnimatePresence>
+                                            {showSuccess && (
+                                                <motion.div
+                                                    initial={{ opacity: 0, height: 0 }}
+                                                    animate={{ opacity: 1, height: 'auto' }}
+                                                    exit={{ opacity: 0, height: 0 }}
+                                                    className="flex items-center gap-3 py-3 px-4"
+                                                    style={{
+                                                        backgroundColor: '#f0fff4',
+                                                        border: '1px solid #bbf7d0',
+                                                        borderRadius: '4px',
+                                                        overflow: 'hidden',
+                                                    }}
+                                                >
+                                                    <CheckCircle size={16} style={{ color: '#1a8a5a', flexShrink: 0 }} />
+                                                    <span style={{ fontSize: '0.875rem', fontWeight: 600, color: '#1a8a5a' }}>
+                                                        {t('review.successMessage', language)}
+                                                    </span>
+                                                </motion.div>
+                                            )}
+                                        </AnimatePresence>
+
+                                        {/* Submit */}
                                         <button
                                             type="submit"
-                                            disabled={submitting || rating === 0 || comment.trim() === ''}
-                                            className="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold hover:from-purple-600 hover:to-pink-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
+                                            disabled={submitting || rating === 0 || !comment.trim()}
+                                            className="group btn btn-primary w-full justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+                                            style={{ height: 52 }}
                                         >
-                                            {submitting ? (
-                                                <>
-                                                    <Loader2 className="animate-spin" size={20} />
-                                                    {t('review.submitting', language)}
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <Send size={20} />
-                                                    {t('review.submitReview', language)}
-                                                </>
-                                            )}
+                                            {submitting
+                                                ? <><Loader2 size={16} className="animate-spin" /> {t('review.submitting', language)}</>
+                                                : <><Send size={16} /> {t('review.submitReview', language)}</>
+                                            }
                                         </button>
                                     </form>
-
-                                    {/* Success Message */}
-                                    <AnimatePresence>
-                                        {showSuccess && (
-                                            <motion.div
-                                                initial={{ opacity: 0, y: -10 }}
-                                                animate={{ opacity: 1, y: 0 }}
-                                                exit={{ opacity: 0, y: -10 }}
-                                                className="mt-4 p-4 rounded-lg bg-green-500/20 border border-green-500/50 flex items-center gap-3"
-                                            >
-                                                <CheckCircle className="text-green-400" size={24} />
-                                                <span className="text-green-200 font-semibold">{t('review.successMessage', language)}</span>
-                                            </motion.div>
-                                        )}
-                                    </AnimatePresence>
                                 </div>
                             ) : (
-                                <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-8 shadow-2xl border border-white/20 text-center">
-                                    <MessageCircle className="w-16 h-16 mx-auto mb-4 text-purple-400" />
-                                    <h3 className="text-2xl font-bold text-white mb-3">{t('review.signInPrompt', language)}</h3>
-                                    <p className="text-white/70 mb-6">
+                                /* Not logged in */
+                                <div
+                                    className="text-center py-14 px-8"
+                                    style={{
+                                        backgroundColor: '#ffffff',
+                                        border: '1px solid #e8e8e4',
+                                        borderRadius: '6px',
+                                    }}
+                                >
+                                    <div
+                                        className="w-14 h-14 flex items-center justify-center mx-auto mb-5"
+                                        style={{ backgroundColor: '#f0f4ff', borderRadius: '4px', border: '1px solid #e0e9ff' }}
+                                    >
+                                        <MessageCircle size={22} strokeWidth={1.5} style={{ color: '#0050e6' }} />
+                                    </div>
+                                    <h3 style={{ fontSize: '1.125rem', fontWeight: 700, color: '#0f0f0e', marginBottom: '0.5rem' }}>
+                                        {t('review.signInPrompt', language)}
+                                    </h3>
+                                    <p style={{ color: '#6b6b68', marginBottom: '1.75rem', fontSize: '0.875rem', lineHeight: 1.6 }}>
                                         {t('review.signInMessage', language)}
                                     </p>
-                                    <div className="flex gap-4 justify-center">
-                                        <Link
-                                            href="/login"
-                                            className="px-6 py-3 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold transition-all border border-white/20"
-                                        >
+                                    <div className="flex gap-3 justify-center">
+                                        <Link href="/login" className="btn btn-outline px-6" style={{ height: 44 }}>
                                             {t('nav.login', language)}
                                         </Link>
-                                        <Link
-                                            href="/register"
-                                            className="px-6 py-3 rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold hover:from-purple-600 hover:to-pink-600 transition-all shadow-lg"
-                                        >
+                                        <Link href="/register" className="group btn btn-primary inline-flex items-center gap-2 px-6" style={{ height: 44 }}>
                                             {t('review.createAccount', language)}
+                                            <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform duration-200" />
                                         </Link>
                                     </div>
                                 </div>
@@ -258,63 +257,80 @@ export default function ReviewPage() {
                         </motion.div>
                     )}
 
-                    {/* Reviews List */}
-                    <div className="space-y-6">
-                        <h2 className="text-3xl font-bold text-white mb-8">
-                            {t('review.customerSay', language)}
-                        </h2>
+                    {/* ── Reviews list ── */}
+                    <div>
+                        <div className="flex items-center justify-between mb-8">
+                            <h2 style={{ fontSize: '1.25rem', fontWeight: 700, letterSpacing: '-0.01em', color: '#0f0f0e' }}>
+                                {t('review.customerSay', language)}
+                            </h2>
+                            {!fetching && reviews.length > 0 && (
+                                <span className="label">{reviews.length} {t('review.title', language).toLowerCase()}</span>
+                            )}
+                        </div>
 
                         {fetching ? (
-                            <div className="flex justify-center py-12">
-                                <Loader2 className="animate-spin text-white/50" size={32} />
+                            <div className="flex justify-center py-16">
+                                <Loader2 size={20} className="animate-spin" style={{ color: '#6b6b68' }} />
                             </div>
                         ) : reviews.length === 0 ? (
-                            <div className="text-center py-10 text-white/50">
-                                {t('messages.noConversations', language)?.replace('conversations', 'reviews') || 'No reviews yet.'}
+                            <div className="text-center py-14"
+                                style={{ backgroundColor: '#ffffff', border: '1px solid #e8e8e4', borderRadius: '6px' }}>
+                                <p style={{ color: '#6b6b68', fontSize: '0.875rem' }}>
+                                    {t('messages.noConversations', language)?.replace('conversations', 'reviews') || 'No reviews yet — be the first!'}
+                                </p>
                             </div>
                         ) : (
-                            reviews.map((review, index) => (
-                                <motion.div
-                                    key={review.id}
-                                    initial={{ opacity: 0, y: 20 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: index * 0.1 }}
-                                    className="bg-white/10 backdrop-blur-lg rounded-xl p-6 shadow-xl border border-white/20 hover:bg-white/15 transition-all group relative"
-                                >
-                                    {/* Delete button (only for author) */}
-                                    {user && user.id === review.user_id && (
-                                        <button
-                                            onClick={() => handleDelete(review.id)}
-                                            className="absolute top-4 right-4 p-2 text-white/30 hover:text-red-400 transition-colors opacity-0 group-hover:opacity-100"
-                                            title="Delete Message"
-                                        >
-                                            <Trash2 size={18} />
-                                        </button>
-                                    )}
+                            <div style={{ border: '1px solid #e8e8e4', borderRadius: '6px', overflow: 'hidden' }}>
+                                {reviews.map((review, i) => (
+                                    <motion.div
+                                        key={review.id}
+                                        initial={{ opacity: 0 }}
+                                        animate={{ opacity: 1 }}
+                                        transition={{ delay: i * 0.05 }}
+                                        className="group relative"
+                                        style={{
+                                            backgroundColor: i % 2 === 0 ? '#ffffff' : '#fafaf8',
+                                            borderBottom: i < reviews.length - 1 ? '1px solid #e8e8e4' : 'none',
+                                            padding: '1.5rem 2rem',
+                                            transition: 'background-color 200ms',
+                                        }}
+                                        onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#f4f4f2')}
+                                        onMouseLeave={e => (e.currentTarget.style.backgroundColor = i % 2 === 0 ? '#ffffff' : '#fafaf8')}
+                                    >
+                                        {/* Delete button */}
+                                        {user && user.id === review.user_id && (
+                                            <button
+                                                onClick={() => handleDelete(review.id)}
+                                                className="absolute top-4 right-4 p-1.5 opacity-0 group-hover:opacity-100 transition-all"
+                                                style={{ color: '#6b6b68', borderRadius: '4px' }}
+                                                onMouseEnter={e => { e.currentTarget.style.color = '#c53030'; e.currentTarget.style.backgroundColor = '#fff5f5' }}
+                                                onMouseLeave={e => { e.currentTarget.style.color = '#6b6b68'; e.currentTarget.style.backgroundColor = 'transparent' }}
+                                                title="Delete review"
+                                            >
+                                                <Trash2 size={14} />
+                                            </button>
+                                        )}
 
-                                    <div className="flex justify-between items-start mb-4">
-                                        <div>
-                                            <h3 className="text-xl font-bold text-white">{review.user_name}</h3>
-                                            <p className="text-white/60 text-sm">
-                                                {new Date(review.created_at).toLocaleDateString()}
-                                            </p>
+                                        <div className="flex items-start justify-between mb-3 gap-4">
+                                            {/* Author + date */}
+                                            <div>
+                                                <h3 style={{ fontWeight: 700, color: '#0f0f0e', fontSize: '0.9375rem', marginBottom: '0.2rem' }}>
+                                                    {review.user_name}
+                                                </h3>
+                                                <p style={{ fontSize: '0.6875rem', color: '#6b6b68', fontWeight: 500 }}>
+                                                    {new Date(review.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}
+                                                </p>
+                                            </div>
+                                            {/* Stars (right-aligned) */}
+                                            <StarRating rating={review.rating} size={16} />
                                         </div>
-                                        <div className="flex gap-1">
-                                            {[1, 2, 3, 4, 5].map((star) => (
-                                                <Star
-                                                    key={star}
-                                                    size={20}
-                                                    className={`${star <= review.rating
-                                                        ? 'fill-yellow-400 text-yellow-400'
-                                                        : 'text-white/30'
-                                                        }`}
-                                                />
-                                            ))}
-                                        </div>
-                                    </div>
-                                    <p className="text-white/80 leading-relaxed">{review.comment}</p>
-                                </motion.div>
-                            ))
+
+                                        <p style={{ fontSize: '0.875rem', color: '#6b6b68', lineHeight: 1.7, margin: 0 }}>
+                                            {review.comment}
+                                        </p>
+                                    </motion.div>
+                                ))}
+                            </div>
                         )}
                     </div>
                 </div>

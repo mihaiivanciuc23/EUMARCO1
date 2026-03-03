@@ -1,31 +1,283 @@
+/* === GOOGLE FONTS — must be first === */
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;1,14..32,400&family=JetBrains+Mono:wght@400;600&display=swap');
+
 @import "tailwindcss";
 
 @theme {
-  --color-navy-950: #020c1b;
-  --color-navy-900: #0a192f;
-  --color-navy-800: #003366;
-  /* Deep Corporate Blue */
-  --color-navy-700: #112240;
+  /* ───────────────────────────────────────────
+     DESIGN TOKENS — Premium Light Theme
+     Reference: Stripe, Vercel, Linear, Pitch.io
+  ─────────────────────────────────────────── */
 
-  --color-accent: #3b82f6;
-  --color-accent-light: #60a5fa;
-  --color-accent-dark: #2563eb;
+  /* Backgrounds */
+  --color-bg: #fafaf8;
+  /* warm cream — main page bg */
+  --color-surface: #ffffff;
+  /* card surface */
+  --color-surface-2: #f4f4f2;
+  /* alternate section bg */
+  --color-dark: #0f0f0e;
+  /* Anonymity section + Footer */
+  --color-dark-2: #1a1a1a;
+  /* dark cards */
 
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Borders */
+  --color-border: #e8e8e4;
+  /* all dividers */
+  --color-border-dark: #2a2a28;
+  /* borders on dark sections */
+
+  /* Text */
+  --color-text: #0f0f0e;
+  /* primary */
+  --color-text-secondary: #6b6b68;
+  /* body / captions */
+  --color-text-dark: #fafaf8;
+  /* text on dark sections */
+
+  /* Interaction */
+  --color-accent: #0050e6;
+  /* links, hover, active nav */
+  --color-cta: #1a1a1a;
+  /* primary button bg */
+  --color-success: #1a8a5a;
+
+  /* Legacy aliases — keep for dashboard */
+  --color-navy-950: #0a0a0a;
+  --color-navy-900: #0f0f0f;
+  --color-navy-800: #161616;
+  --color-navy-700: #1f1f1f;
+  --color-accent-light: #3366ff;
+  --color-accent-dark: #0040cc;
+
+  --font-sans: 'Inter', 'Geist', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
 }
 
-@layer utilities {
-  .glass {
-    @apply bg-white/5 backdrop-blur-lg border border-white/10;
+/* ═══════════════════════════════════════════
+   BASE
+═══════════════════════════════════════════ */
+@layer base {
+
+  /* OVERSCROLL FIX — html bg must match body bg */
+  html {
+    background-color: #fafaf8;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #fafaf8;
+    color: #0f0f0e;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+
+  /* Heading scale */
+  h1 {
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    color: #0f0f0e;
+  }
+
+  h2 {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: #0f0f0e;
+  }
+
+  h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: #0f0f0e;
+  }
+
+  p {
+    color: #6b6b68;
+    margin-bottom: 1.25rem;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  ::selection {
+    background-color: #0050e6;
+    color: #ffffff;
+  }
+
+  /* Transitions — purposeful, not applied globally */
+  a,
+  button {
+    transition: color 200ms ease-out, background-color 200ms ease-out,
+      border-color 200ms ease-out, box-shadow 200ms ease-out,
+      transform 200ms ease-out, opacity 200ms ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-/* Smooth Scroll */
-html {
-  scroll-behavior: smooth;
+/* ═══════════════════════════════════════════
+   UTILITIES
+═══════════════════════════════════════════ */
+@layer utilities {
+
+  /* ── Card — bright surface ── */
+  .card {
+    background-color: #ffffff;
+    border: 1px solid #e8e8e4;
+    border-radius: 6px;
+    padding: 2rem;
+    transition: box-shadow 200ms ease-out, transform 200ms ease-out, border-color 200ms ease-out;
+  }
+
+  .card:hover {
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+    transform: translateY(-3px);
+    border-color: #d0d0cc;
+  }
+
+  /* ── Card on dark background ── */
+  .card-dark {
+    background-color: #1a1a1a;
+    border: 1px solid #2a2a28;
+    border-radius: 6px;
+    padding: 2rem;
+    transition: box-shadow 200ms ease-out, transform 200ms ease-out, border-color 200ms ease-out;
+  }
+
+  .card-dark:hover {
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    transform: translateY(-3px);
+    border-color: #3a3a38;
+  }
+
+  /* ── Primary CTA — charcoal black ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 48px;
+    padding: 0 1.5rem;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    white-space: nowrap;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-primary {
+    background-color: #1a1a1a;
+    color: #fafaf8;
+  }
+
+  .btn-primary:hover {
+    background-color: #2a2a28;
+  }
+
+  .btn-outline {
+    background-color: transparent;
+    color: #0f0f0e;
+    border: 1px solid #e8e8e4;
+  }
+
+  .btn-outline:hover {
+    border-color: #0f0f0e;
+  }
+
+  /* ── Section spacing ── */
+  .section {
+    padding: 7rem 0;
+  }
+
+  @media (max-width: 768px) {
+    .section {
+      padding: 5rem 0;
+    }
+  }
+
+  /* ── Label / Badge ── */
+  .label {
+    display: inline-block;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #6b6b68;
+    border: 1px solid #e8e8e4;
+    border-radius: 4px;
+    padding: 0.25rem 0.625rem;
+  }
+
+  .label-accent {
+    display: inline-block;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #0050e6;
+    border: 1px solid #c0d4ff;
+    border-radius: 4px;
+    padding: 0.25rem 0.625rem;
+    background-color: #f0f4ff;
+  }
+
+  /* ── Mono number (stats) ── */
+  .mono {
+    font-family: var(--font-mono);
+    font-weight: 600;
+  }
+
+  /* ── Divider ── */
+  .divider {
+    border-top: 1px solid #e8e8e4;
+  }
+
+  .divider-dark {
+    border-top: 1px solid #2a2a28;
+  }
+
+  /* ── Glass for dashboard (keep) ── */
+  .glass {
+    background-color: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  /* ── Scroll fade-up (JS-driven) ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 500ms ease-out, transform 500ms ease-out;
+  }
+
+  .reveal.revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
+/* ═══════════════════════════════════════════
+   LENIS SMOOTH SCROLL
+═══════════════════════════════════════════ */
 html.lenis {
   height: auto;
 }
@@ -46,43 +298,22 @@ html.lenis {
   pointer-events: none;
 }
 
-@layer base {
-  body {
-    background-color: var(--color-navy-950);
-    color: #ffffff;
-    font-family: var(--font-sans);
-  }
-
-  ::selection {
-    background-color: var(--color-accent);
-    color: #ffffff;
-  }
-
-  /* Smooth transitions for all interactive elements */
-  * {
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  a,
-  button {
-    transition-duration: 200ms;
-  }
-}
-
-/* Scrollbar styling */
+/* ═══════════════════════════════════════════
+   SCROLLBAR
+═══════════════════════════════════════════ */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--color-navy-900);
+  background: #f4f4f2;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-navy-700);
-  border-radius: 4px;
+  background: #d0d0cc;
+  border-radius: 0;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-accent);
+  background: #0050e6;
 }

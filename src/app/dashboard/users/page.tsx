@@ -50,6 +50,24 @@ export default function UsersPage() {
     useEffect(() => {
         if (isAdmin) {
             fetchUsersAndSubscriptions()
+
+            // Set up real-time subscriptions
+            const profilesChannel = supabase.channel('public:profiles')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => {
+                    fetchUsersAndSubscriptions()
+                })
+                .subscribe()
+
+            const subscriptionsChannel = supabase.channel('public:subscriptions')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'subscriptions' }, () => {
+                    fetchUsersAndSubscriptions()
+                })
+                .subscribe()
+
+            return () => {
+                supabase.removeChannel(profilesChannel)
+                supabase.removeChannel(subscriptionsChannel)
+            }
         }
     }, [isAdmin])
 

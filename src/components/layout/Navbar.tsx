@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, User, ChevronDown, LogOut, Globe, MessageSquare } from 'lucide-react'
+import { Menu, X, ChevronDown, LogOut, MessageSquare, ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import Logo from '../ui/Logo'
@@ -14,10 +14,19 @@ import { t, languages, Language } from '@/lib/translations'
 export default function Navbar() {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
     const [isLangMenuOpen, setIsLangMenuOpen] = useState(false)
+    const [scrolled, setScrolled] = useState(false)
+
     const { user, logout } = useAuth()
     const { language, setLanguage } = useLanguage()
     const { isAdmin } = useAdmin()
     const pathname = usePathname()
+
+    // Scroll-triggered navbar — becomes solid on scroll
+    useEffect(() => {
+        const onScroll = () => setScrolled(window.scrollY > 20)
+        window.addEventListener('scroll', onScroll, { passive: true })
+        return () => window.removeEventListener('scroll', onScroll)
+    }, [])
 
     const navLinks = [
         { name: t('nav.review', language), href: '/review' },
@@ -26,93 +35,109 @@ export default function Navbar() {
         { name: t('nav.packages', language), href: '/packages' },
         { name: t('nav.offers', language), href: '/offers' },
         { name: t('nav.info', language), href: '/info' },
+        { name: t('nav.contact', language), href: '/contact' },
     ]
-
-    const handleLogout = async () => {
-        await logout()
-    }
 
     if (pathname?.startsWith('/dashboard')) return null
 
-    // Fallback for office@eumarco.com just in case DB role hasn't synced yet, but prioritize isAdmin
     const isActuallyAdmin = isAdmin || user?.email?.toLowerCase() === 'office@eumarco.com'
 
     return (
         <>
-            <motion.header
-                initial={{ y: -100 }}
-                animate={{ y: 0 }}
-                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                className="fixed top-0 left-0 right-0 z-50 bg-white shadow-sm h-20 lg:h-24 border-b border-gray-100"
+            <header
+                className="fixed top-0 left-0 right-0 z-50 h-20"
+                style={{
+                    backgroundColor: scrolled ? 'rgba(250,250,248,0.96)' : 'transparent',
+                    borderBottom: scrolled ? '1px solid #e8e8e4' : '1px solid transparent',
+                    backdropFilter: scrolled ? 'blur(12px)' : 'none',
+                    transition: 'background-color 300ms ease-out, border-color 300ms ease-out, backdrop-filter 300ms ease-out',
+                }}
             >
-                <div className="container mx-auto px-4 lg:px-6 h-full flex items-center justify-between">
-                    {/* Left: Logo */}
-                    <div className="flex items-center flex-shrink-0">
-                        <Link href="/" className="flex-shrink-0">
-                            <Logo />
-                        </Link>
-                    </div>
+                <div className="container mx-auto px-6 h-full flex items-center justify-between" style={{ maxWidth: '1320px' }}>
 
-                    {/* Center: Nav Links */}
-                    <div className="hidden lg:flex items-center justify-center flex-1 px-8">
-                        <nav className="flex items-center gap-8">
-                            {navLinks.map((link) => (
+                    {/* Logo */}
+                    <Link href="/" className="flex-shrink-0">
+                        <Logo />
+                    </Link>
+
+                    {/* Desktop Nav */}
+                    <nav className="hidden lg:flex items-center gap-8">
+                        {navLinks.map((link) => {
+                            const isActive = pathname === link.href
+                            return (
                                 <Link
                                     key={link.href}
                                     href={link.href}
-                                    className={`text-xs font-bold transition-all tracking-widest uppercase hover:text-blue-600 relative group py-2
-                                        ${pathname === link.href ? 'text-blue-600' : 'text-gray-800'}
-                                    `}
+                                    className="relative text-[11px] font-semibold uppercase tracking-[0.1em] py-2 group"
+                                    style={{ color: isActive ? '#0050e6' : '#6b6b68' }}
+                                    onMouseEnter={e => (e.currentTarget.style.color = '#0050e6')}
+                                    onMouseLeave={e => (e.currentTarget.style.color = isActive ? '#0050e6' : '#6b6b68')}
                                 >
                                     {link.name}
-                                    <span className={`absolute bottom-0 left-0 w-full h-0.5 bg-blue-600 transform origin-left transition-transform duration-300 ${pathname === link.href ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}`} />
+                                    {/* Underline — expands from left */}
+                                    <span
+                                        style={{
+                                            position: 'absolute',
+                                            bottom: 0,
+                                            left: 0,
+                                            height: '1.5px',
+                                            backgroundColor: '#0050e6',
+                                            width: isActive ? '100%' : '0%',
+                                            transition: 'width 200ms ease-out',
+                                        }}
+                                        className="group-hover:w-full"
+                                    />
                                 </Link>
-                            ))}
-                            <Link
-                                href="/contact"
-                                className={`text-xs font-bold transition-all tracking-widest uppercase hover:text-blue-600 relative group py-2
-                                    ${pathname === '/contact' ? 'text-blue-600' : 'text-blue-600'}
-                                `}
-                            >
-                                {t('nav.contact', language)}
-                                <span className={`absolute bottom-0 left-0 w-full h-0.5 bg-blue-600 transform origin-left transition-transform duration-300 ${pathname === '/contact' ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}`} />
-                            </Link>
-                        </nav>
-                    </div>
+                            )
+                        })}
+                    </nav>
 
-                    {/* Right: Language & User */}
-                    <div className="hidden lg:flex items-center gap-6 flex-shrink-0">
-                        {/* Language Selector */}
+                    {/* Right Zone */}
+                    <div className="hidden lg:flex items-center gap-5 flex-shrink-0">
+                        {/* Language */}
                         <div className="relative">
                             <button
                                 onClick={() => setIsLangMenuOpen(!isLangMenuOpen)}
-                                className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-50 transition-colors text-gray-700"
+                                className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider py-1 px-2"
+                                style={{ color: '#6b6b68', transition: 'color 200ms' }}
+                                onMouseEnter={e => (e.currentTarget.style.color = '#0f0f0e')}
+                                onMouseLeave={e => (e.currentTarget.style.color = '#6b6b68')}
                             >
-                                <span className="text-lg">{languages[language].flag}</span>
-                                <span className="text-xs font-bold uppercase tracking-wider">{languages[language].name.substring(0, 2)}</span>
-                                <ChevronDown size={14} className={`text-gray-400 transition-transform ${isLangMenuOpen ? 'rotate-180' : ''}`} />
+                                <span>{languages[language].flag}</span>
+                                <span>{languages[language].name.substring(0, 2)}</span>
+                                <ChevronDown size={11} style={{ transition: 'transform 200ms', transform: isLangMenuOpen ? 'rotate(180deg)' : 'rotate(0deg)' }} />
                             </button>
 
                             <AnimatePresence>
                                 {isLangMenuOpen && (
                                     <motion.div
-                                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                                        exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                                        className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden z-50 origin-top-right"
+                                        initial={{ opacity: 0, y: 6 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        exit={{ opacity: 0, y: 6 }}
+                                        transition={{ duration: 0.15 }}
+                                        className="absolute right-0 mt-1 w-44 overflow-hidden z-50"
+                                        style={{
+                                            backgroundColor: '#ffffff',
+                                            border: '1px solid #e8e8e4',
+                                            borderRadius: '6px',
+                                            boxShadow: '0 8px 32px rgba(0,0,0,0.08)',
+                                        }}
                                     >
                                         {(Object.keys(languages) as Language[]).map((lang) => (
                                             <button
                                                 key={lang}
-                                                onClick={() => {
-                                                    setLanguage(lang)
-                                                    setIsLangMenuOpen(false)
+                                                onClick={() => { setLanguage(lang); setIsLangMenuOpen(false) }}
+                                                className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm transition-colors"
+                                                style={{
+                                                    backgroundColor: language === lang ? '#f4f4f2' : 'transparent',
+                                                    color: language === lang ? '#0050e6' : '#6b6b68',
+                                                    fontWeight: language === lang ? 600 : 400,
                                                 }}
-                                                className={`w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors text-left ${language === lang ? 'bg-blue-50/50 text-blue-600' : 'text-gray-700'
-                                                    }`}
+                                                onMouseEnter={e => { if (language !== lang) (e.currentTarget as HTMLButtonElement).style.backgroundColor = '#f4f4f2' }}
+                                                onMouseLeave={e => { if (language !== lang) (e.currentTarget as HTMLButtonElement).style.backgroundColor = 'transparent' }}
                                             >
-                                                <span className="text-xl">{languages[lang].flag}</span>
-                                                <span className="text-sm font-medium">{languages[lang].name}</span>
+                                                <span>{languages[lang].flag}</span>
+                                                <span>{languages[lang].name}</span>
                                             </button>
                                         ))}
                                     </motion.div>
@@ -120,162 +145,203 @@ export default function Navbar() {
                             </AnimatePresence>
                         </div>
 
-                        <div className="h-8 w-px bg-gray-200" />
+                        <div style={{ width: '1px', height: '20px', backgroundColor: '#e8e8e4' }} />
 
                         {user ? (
-                            <div className="flex items-center gap-4">
+                            <div className="flex items-center gap-3">
                                 <Link
                                     href="/messages"
-                                    className="p-2 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-blue-600 transition-colors relative"
+                                    className="p-2 rounded-md relative"
+                                    style={{ color: '#6b6b68' }}
+                                    onMouseEnter={e => (e.currentTarget.style.color = '#0050e6')}
+                                    onMouseLeave={e => (e.currentTarget.style.color = '#6b6b68')}
                                     title={t('nav.messages', language)}
                                 >
-                                    <MessageSquare size={20} />
-                                    <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+                                    <MessageSquare size={18} />
+                                    <span
+                                        className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full"
+                                        style={{ backgroundColor: '#0050e6' }}
+                                    />
                                 </Link>
 
-                                <div className="flex items-center gap-3 pl-2">
-                                    <Link
-                                        href={isActuallyAdmin ? '/dashboard' : '/account'}
-                                        className="text-right hidden xl:block hover:bg-gray-50 p-2 rounded-lg transition-colors cursor-pointer group"
-                                    >
-                                        <div className="text-xs font-bold text-gray-900 leading-none mb-1 group-hover:text-blue-600 transition-colors">
-                                            {isActuallyAdmin ? 'Dashboard' : 'My Account'}
-                                        </div>
-                                        <div className="text-[10px] font-medium text-gray-500 leading-none truncate max-w-[100px]">{user.email}</div>
-                                    </Link>
-                                    <button
-                                        onClick={handleLogout}
-                                        className="p-2 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors"
-                                        title={t('nav.logout', language)}
-                                    >
-                                        <LogOut size={20} />
-                                    </button>
-                                </div>
+                                <Link
+                                    href={isActuallyAdmin ? '/dashboard' : '/account'}
+                                    className="hidden xl:block text-right"
+                                    onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.opacity = '0.7' }}
+                                    onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.opacity = '1' }}
+                                    style={{ transition: 'opacity 200ms' }}
+                                >
+                                    <div className="text-[11px] font-bold text-[#0f0f0e] leading-none mb-0.5 uppercase tracking-wider">
+                                        {isActuallyAdmin ? 'Dashboard' : 'My Account'}
+                                    </div>
+                                    <div className="text-[10px] text-[#6b6b68] leading-none truncate max-w-[120px]">{user.email}</div>
+                                </Link>
+
+                                <button
+                                    onClick={logout}
+                                    className="p-2 rounded-md"
+                                    style={{ color: '#6b6b68' }}
+                                    onMouseEnter={e => (e.currentTarget.style.color = '#d32f2f')}
+                                    onMouseLeave={e => (e.currentTarget.style.color = '#6b6b68')}
+                                    title={t('nav.logout', language)}
+                                >
+                                    <LogOut size={16} />
+                                </button>
                             </div>
                         ) : (
                             <div className="flex items-center gap-3">
                                 <Link
                                     href="/login"
-                                    className="text-sm font-bold text-gray-600 hover:text-blue-600 transition-colors px-2"
+                                    className="text-[11px] font-semibold uppercase tracking-wider"
+                                    style={{ color: '#6b6b68' }}
+                                    onMouseEnter={e => (e.currentTarget.style.color = '#0f0f0e')}
+                                    onMouseLeave={e => (e.currentTarget.style.color = '#6b6b68')}
                                 >
                                     {t('nav.login', language)}
                                 </Link>
                                 <Link
                                     href="/register"
-                                    className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white transition-all shadow-lg shadow-blue-600/20 hover:shadow-blue-600/30 text-sm font-bold tracking-wide"
+                                    className="btn btn-primary text-[11px] uppercase tracking-wider h-9 px-5"
+                                    style={{
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: '0.375rem',
+                                    }}
                                 >
                                     {t('nav.register', language)}
+                                    <ArrowRight size={13} style={{ transition: 'transform 200ms' }}
+                                        className="group-hover:translate-x-1"
+                                    />
                                 </Link>
                             </div>
                         )}
                     </div>
 
-                    {/* Mobile Menu Toggle */}
+                    {/* Mobile Hamburger */}
                     <button
-                        className="lg:hidden text-gray-800 p-2"
+                        className="lg:hidden p-2"
+                        style={{ color: '#6b6b68' }}
                         onClick={() => setIsMobileMenuOpen(true)}
+                        aria-label="Open menu"
                     >
-                        <Menu />
+                        <Menu size={22} />
                     </button>
                 </div>
-            </motion.header>
+            </header>
 
-            {/* Mobile Menu */}
+            {/* ── Mobile Drawer ── */}
             <AnimatePresence>
                 {isMobileMenuOpen && (
-                    <motion.div
-                        initial={{ opacity: 0, x: '100%' }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: '100%' }}
-                        transition={{ duration: 0.3 }}
-                        className="fixed inset-0 z-[60] bg-navy-900/95 backdrop-blur-xl flex flex-col items-center justify-center"
-                    >
-                        <button
-                            className="absolute top-6 right-6 text-white p-2"
+                    <>
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            className="fixed inset-0 z-[59]"
+                            style={{ backgroundColor: 'rgba(15,15,14,0.4)' }}
                             onClick={() => setIsMobileMenuOpen(false)}
+                        />
+
+                        <motion.div
+                            initial={{ x: '100%' }}
+                            animate={{ x: 0 }}
+                            exit={{ x: '100%' }}
+                            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                            className="fixed top-0 right-0 h-full w-full max-w-sm z-[60] flex flex-col"
+                            style={{ backgroundColor: '#fafaf8', borderLeft: '1px solid #e8e8e4' }}
                         >
-                            <X size={32} />
-                        </button>
-
-                        {/* Language Selector - Mobile */}
-                        <div className="absolute top-6 left-6">
-                            <button
-                                onClick={() => setIsLangMenuOpen(!isLangMenuOpen)}
-                                className="flex items-center gap-2 px-3 py-2 bg-white/10 rounded-lg"
+                            <div
+                                className="flex items-center justify-between px-6 h-20"
+                                style={{ borderBottom: '1px solid #e8e8e4' }}
                             >
-                                <span className="text-xl">{languages[language].flag}</span>
-                                <ChevronDown size={16} className={`text-white transition-transform ${isLangMenuOpen ? 'rotate-180' : ''}`} />
-                            </button>
-                            {isLangMenuOpen && (
-                                <div className="mt-2 bg-white rounded-xl shadow-2xl overflow-hidden max-h-48 overflow-y-auto">
-                                    {(Object.keys(languages) as Language[]).map((lang) => (
-                                        <button
-                                            key={lang}
-                                            onClick={() => {
-                                                setLanguage(lang)
-                                                setIsLangMenuOpen(false)
-                                            }}
-                                            className={`w-full flex items-center gap-3 px-4 py-2 hover:bg-blue-50 transition-colors ${language === lang ? 'bg-blue-50' : ''
-                                                }`}
-                                        >
-                                            <span className="text-xl text-black">{languages[lang].flag}</span>
-                                            <span className="text-sm font-medium text-gray-800">{languages[lang].name}</span>
-                                        </button>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-
-                        <nav className="flex flex-col items-center gap-8">
-                            {navLinks.map((link) => (
-                                <Link
-                                    key={link.href}
-                                    href={link.href}
+                                <Logo />
+                                <button
                                     onClick={() => setIsMobileMenuOpen(false)}
-                                    className="text-2xl font-medium text-white hover:text-accent transition-colors"
+                                    className="p-2"
+                                    style={{ color: '#6b6b68' }}
                                 >
-                                    {link.name}
-                                </Link>
-                            ))}
-                            {user ? (
-                                <>
+                                    <X size={22} />
+                                </button>
+                            </div>
+
+                            <nav className="flex flex-col px-6 py-8 gap-0 flex-1 overflow-y-auto">
+                                {navLinks.map((link) => (
                                     <Link
-                                        href={isActuallyAdmin ? '/dashboard' : '/account'}
+                                        key={link.href}
+                                        href={link.href}
                                         onClick={() => setIsMobileMenuOpen(false)}
-                                        className="text-2xl font-medium text-white hover:text-accent transition-colors"
-                                    >
-                                        {isActuallyAdmin ? 'Dashboard' : 'My Account'}
-                                    </Link>
-                                    <button
-                                        onClick={() => {
-                                            handleLogout()
-                                            setIsMobileMenuOpen(false)
+                                        className="py-4 text-base font-semibold transition-colors"
+                                        style={{
+                                            borderBottom: '1px solid #e8e8e4',
+                                            color: pathname === link.href ? '#0050e6' : '#0f0f0e',
                                         }}
-                                        className="text-2xl font-medium text-red-400 hover:text-red-300 transition-colors"
                                     >
-                                        {t('nav.logout', language)}
-                                    </button>
-                                </>
-                            ) : (
-                                <>
-                                    <Link
-                                        href="/login"
-                                        onClick={() => setIsMobileMenuOpen(false)}
-                                        className="text-2xl font-medium text-white hover:text-accent transition-colors"
-                                    >
-                                        {t('nav.login', language)}
+                                        {link.name}
                                     </Link>
-                                    <Link
-                                        href="/register"
-                                        onClick={() => setIsMobileMenuOpen(false)}
-                                        className="text-2xl font-medium text-blue-400 hover:text-blue-300 transition-colors"
-                                    >
-                                        {t('nav.register', language)}
-                                    </Link>
-                                </>
-                            )}
-                        </nav>
-                    </motion.div>
+                                ))}
+
+                                {/* Language grid */}
+                                <div className="mt-8 pt-6" style={{ borderTop: '1px solid #e8e8e4' }}>
+                                    <p className="label mb-4">Language</p>
+                                    <div className="grid grid-cols-3 gap-2">
+                                        {(Object.keys(languages) as Language[]).map((lang) => (
+                                            <button
+                                                key={lang}
+                                                onClick={() => { setLanguage(lang); setIsMobileMenuOpen(false) }}
+                                                className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium transition-all"
+                                                style={{
+                                                    backgroundColor: language === lang ? '#f0f4ff' : '#ffffff',
+                                                    border: `1px solid ${language === lang ? '#c0d4ff' : '#e8e8e4'}`,
+                                                    borderRadius: '6px',
+                                                    color: language === lang ? '#0050e6' : '#6b6b68',
+                                                }}
+                                            >
+                                                <span>{languages[lang].flag}</span>
+                                                <span className="text-[11px] font-bold">{languages[lang].name.substring(0, 2)}</span>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            </nav>
+
+                            <div className="px-6 py-6 flex flex-col gap-3" style={{ borderTop: '1px solid #e8e8e4' }}>
+                                {user ? (
+                                    <>
+                                        <Link
+                                            href={isActuallyAdmin ? '/dashboard' : '/account'}
+                                            onClick={() => setIsMobileMenuOpen(false)}
+                                            className="py-3 text-center text-sm font-semibold transition-colors"
+                                            style={{ border: '1px solid #e8e8e4', borderRadius: '6px', color: '#0f0f0e' }}
+                                        >
+                                            {isActuallyAdmin ? 'Dashboard' : 'My Account'}
+                                        </Link>
+                                        <button
+                                            onClick={() => { logout(); setIsMobileMenuOpen(false) }}
+                                            className="py-3 text-center text-sm font-semibold"
+                                            style={{ border: '1px solid #fde8e8', borderRadius: '6px', color: '#d32f2f', backgroundColor: '#fff8f8' }}
+                                        >
+                                            {t('nav.logout', language)}
+                                        </button>
+                                    </>
+                                ) : (
+                                    <>
+                                        <Link href="/login" onClick={() => setIsMobileMenuOpen(false)}
+                                            className="py-3 text-center text-sm font-semibold"
+                                            style={{ border: '1px solid #e8e8e4', borderRadius: '6px', color: '#0f0f0e' }}
+                                        >
+                                            {t('nav.login', language)}
+                                        </Link>
+                                        <Link href="/register" onClick={() => setIsMobileMenuOpen(false)}
+                                            className="py-3 text-center text-sm font-semibold"
+                                            style={{ backgroundColor: '#1a1a1a', borderRadius: '6px', color: '#fafaf8' }}
+                                        >
+                                            {t('nav.register', language)}
+                                        </Link>
+                                    </>
+                                )}
+                            </div>
+                        </motion.div>
+                    </>
                 )}
             </AnimatePresence>
         </>

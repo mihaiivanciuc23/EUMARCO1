@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { createClient } from '@/utils/supabase/client'
 import { useLanguage } from '@/components/LanguageProvider'
 import { t } from '@/lib/translations'
-import { User, Mail, Phone, Save, Loader2, Key } from 'lucide-react'
+import { User, Mail, Phone, Save, Loader2, Settings, ShieldCheck, ArrowRight } from 'lucide-react'
 import { motion } from 'framer-motion'
 import SubscriptionDetails from '@/components/dashboard/SubscriptionDetails'
 
@@ -48,7 +48,6 @@ export default function AccountPage() {
 
             if (authError) throw authError
 
-            // Also update public.profiles
             const { data: { user } } = await supabase.auth.getUser()
             if (user) {
                 const { error: profileError } = await supabase
@@ -73,97 +72,141 @@ export default function AccountPage() {
     }
 
     return (
-        <main className="min-h-screen pt-32 pb-20 px-6 relative z-10">
-            <div className="max-w-4xl mx-auto">
+        <main className="min-h-screen pt-32 pb-24 px-6 relative" style={{ backgroundColor: '#fafaf8' }}>
+            {/* Subtle Grid Pattern from Hero */}
+            <div
+                className="absolute inset-0 pointer-events-none opacity-[0.1]"
+                style={{
+                    backgroundImage: `
+                        linear-gradient(#e8e8e4 1px, transparent 1px),
+                        linear-gradient(to right, #e8e8e4 1px, transparent 1px)
+                    `,
+                    backgroundSize: '60px 60px',
+                }}
+            />
+
+            <div className="max-w-4xl mx-auto relative z-10">
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="space-y-8"
+                    transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                    className="space-y-10"
                 >
-                    <div className="text-center">
-                        <h1 className="text-4xl font-bold text-white mb-2">
+                    <div className="space-y-2">
+                        <div className="label-accent mb-4 block w-fit">
                             {t('dashboard.settings.myAccount', language)}
-                        </h1>
-                        <p className="text-blue-100/80">
+                        </div>
+                        <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-[#0f0f0e] leading-tight">
                             {t('dashboard.settings.manageProfile', language)}
+                        </h1>
+                        <p className="text-[#6b6b68] max-w-xl text-lg mt-4">
+                            Update your personal information and adjust your account configuration for a tailored experience.
                         </p>
                     </div>
 
-                    <div className="bg-white p-8 md:p-12 rounded-3xl shadow-xl shadow-blue-900/5 border border-gray-100 max-w-2xl mx-auto">
-                        <form onSubmit={handleUpdate} className="space-y-6">
-                            {/* Email (Read Only) */}
-                            <div>
-                                <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wider">
-                                    {t('dashboard.settings.email', language)}
-                                </label>
-                                <div className="relative">
-                                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
-                                    <input
-                                        type="email"
-                                        value={formData.email}
-                                        disabled
-                                        className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-gray-500 cursor-not-allowed font-medium"
-                                    />
-                                </div>
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+                        {/* Profile Section - Sharp White Card */}
+                        <div className="lg:col-span-12">
+                            <div className="bg-white border border-[#e8e8e4] rounded-lg p-8 md:p-12 shadow-[0_32px_80px_rgba(0,0,0,0.04)] relative overflow-hidden group hover:border-[#d0d0cc] transition-colors">
+                                <form onSubmit={handleUpdate} className="space-y-8 relative z-10">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
+
+                                        {/* Full Name */}
+                                        <div className="space-y-4">
+                                            <div className="flex items-center justify-between">
+                                                <label className="text-[11px] font-bold text-[#0f0f0e] uppercase tracking-[0.15em]">
+                                                    {t('dashboard.settings.fullName', language)}
+                                                </label>
+                                                <User size={14} className="text-[#d0d0cc]" />
+                                            </div>
+                                            <input
+                                                type="text"
+                                                value={formData.fullName}
+                                                onChange={(e) => setFormData(prev => ({ ...prev, fullName: e.target.value }))}
+                                                className="w-full bg-[#fafaf8] border border-[#e8e8e4] rounded-md px-5 py-4 text-[#0f0f0e] font-semibold text-[15px] focus:border-[#1a1a1a] focus:ring-0 outline-none transition-all placeholder:text-[#d0d0cc]"
+                                                placeholder="Enter full name"
+                                            />
+                                        </div>
+
+                                        {/* Phone */}
+                                        <div className="space-y-4">
+                                            <div className="flex items-center justify-between">
+                                                <label className="text-[11px] font-bold text-[#0f0f0e] uppercase tracking-[0.15em]">
+                                                    {t('dashboard.settings.phone', language)}
+                                                </label>
+                                                <Phone size={14} className="text-[#d0d0cc]" />
+                                            </div>
+                                            <input
+                                                type="tel"
+                                                value={formData.phone}
+                                                onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
+                                                className="w-full bg-[#fafaf8] border border-[#e8e8e4] rounded-md px-5 py-4 text-[#0f0f0e] font-semibold text-[15px] focus:border-[#1a1a1a] focus:ring-0 outline-none transition-all placeholder:text-[#d0d0cc]"
+                                                placeholder="+40 700 000 000"
+                                            />
+                                        </div>
+
+                                        {/* Email (Read Only) */}
+                                        <div className="space-y-4 opacity-70">
+                                            <div className="flex items-center justify-between">
+                                                <label className="text-[11px] font-bold text-[#6b6b68] uppercase tracking-[0.15em]">
+                                                    {t('dashboard.settings.email', language)}
+                                                </label>
+                                                <Mail size={14} className="text-[#d0d0cc]" />
+                                            </div>
+                                            <input
+                                                type="email"
+                                                value={formData.email}
+                                                disabled
+                                                className="w-full bg-[#f4f4f2] border border-[#e8e8e4] rounded-md px-5 py-4 text-[#6b6b68] font-semibold text-[15px] cursor-not-allowed"
+                                            />
+                                        </div>
+
+                                        {/* Save Button - Charcoal Style */}
+                                        <div className="flex items-end">
+                                            <button
+                                                type="submit"
+                                                disabled={loading}
+                                                className="group w-full h-[60px] bg-[#1a1a1a] hover:bg-[#2a2a28] text-white font-bold rounded-md transition-all flex items-center justify-center gap-3 active:scale-[0.98] disabled:opacity-50"
+                                            >
+                                                {loading ? <Loader2 className="animate-spin" size={20} /> : <Save size={20} />}
+                                                <span className="text-[13px] uppercase tracking-widest">{loading ? t('dashboard.settings.saving', language) : t('dashboard.settings.save', language)}</span>
+                                                <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {message && (
+                                        <motion.div
+                                            initial={{ opacity: 0, y: 10 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            className={`p-6 rounded-md text-[13px] font-bold tracking-wide flex items-center justify-center gap-3 border ${message.toLowerCase().includes('eroare') || message.toLowerCase().includes('error')
+                                                    ? 'bg-[#fff8f8] text-[#d32f2f] border-[#fde8e8]'
+                                                    : 'bg-[#f0f9f4] text-[#1a8a5a] border-[#e1f2e8]'
+                                                }`}
+                                        >
+                                            <ShieldCheck size={18} />
+                                            {message.toUpperCase()}
+                                        </motion.div>
+                                    )}
+                                </form>
                             </div>
+                        </div>
 
-                            {/* Full Name */}
-                            <div>
-                                <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wider">
-                                    {t('dashboard.settings.fullName', language)}
-                                </label>
-                                <div className="relative">
-                                    <User className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
-                                    <input
-                                        type="text"
-                                        value={formData.fullName}
-                                        onChange={(e) => setFormData(prev => ({ ...prev, fullName: e.target.value }))}
-                                        className="w-full pl-12 pr-4 py-4 bg-white border border-gray-200 rounded-2xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all font-medium text-gray-900"
-                                        placeholder="John Doe"
-                                    />
-                                </div>
+                        {/* Subscription Info - Matching Card */}
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.1, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                            className="lg:col-span-12"
+                        >
+                            <div className="bg-white border border-[#e8e8e4] rounded-lg p-8 md:p-12 shadow-[0_16px_40px_rgba(0,0,0,0.03)] hover:border-[#d0d0cc] transition-colors">
+                                <h3 className="text-xl font-bold text-[#0f0f0e] mb-8 flex items-center gap-3">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[#0050e6]" />
+                                    Account Status
+                                </h3>
+                                <SubscriptionDetails />
                             </div>
-
-                            {/* Phone */}
-                            <div>
-                                <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wider">
-                                    {t('dashboard.settings.phone', language)}
-                                </label>
-                                <div className="relative">
-                                    <Phone className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
-                                    <input
-                                        type="tel"
-                                        value={formData.phone}
-                                        onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
-                                        className="w-full pl-12 pr-4 py-4 bg-white border border-gray-200 rounded-2xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all font-medium text-gray-900"
-                                        placeholder="+40 7xx xxx xxx"
-                                    />
-                                </div>
-                            </div>
-
-                            {message && (
-                                <motion.div
-                                    initial={{ opacity: 0, scale: 0.95 }}
-                                    animate={{ opacity: 1, scale: 1 }}
-                                    className={`p-4 rounded-2xl text-sm font-bold text-center ${message.includes('Eroare') || message.includes('Error') ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-600'}`}
-                                >
-                                    {message}
-                                </motion.div>
-                            )}
-
-                            <button
-                                type="submit"
-                                disabled={loading}
-                                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-6 rounded-2xl transition-all flex items-center justify-center gap-3 shadow-lg shadow-blue-600/20 active:scale-[0.98] disabled:opacity-50"
-                            >
-                                {loading ? <Loader2 className="animate-spin" size={20} /> : <Save size={20} />}
-                                {loading ? t('dashboard.settings.saving', language) : t('dashboard.settings.save', language)}
-                            </button>
-                        </form>
-                    </div>
-
-                    <div className="max-w-2xl mx-auto">
-                        <SubscriptionDetails />
+                        </motion.div>
                     </div>
                 </motion.div>
             </div>

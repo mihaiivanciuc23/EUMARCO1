@@ -1,4 +1,5 @@
 import { Resend } from 'resend'
+import { t, Language } from '@/lib/translations'
 
 if (!process.env.RESEND_API_KEY) {
   throw new Error('RESEND_API_KEY is not set in environment variables')
@@ -6,7 +7,7 @@ if (!process.env.RESEND_API_KEY) {
 
 export const resend = new Resend(process.env.RESEND_API_KEY)
 
-export async function sendWelcomeEmail(email: string, confirmationLink?: string) {
+export async function sendWelcomeEmail(email: string, confirmationLink?: string, language: Language = 'en') {
   try {
     const buttonText = confirmationLink ? 'Confirm Account & View Packages' : 'View Packages';
     const buttonUrl = confirmationLink || 'http://localhost:4003/packages';
@@ -14,7 +15,7 @@ export async function sendWelcomeEmail(email: string, confirmationLink?: string)
     await resend.emails.send({
       from: 'Eumarco <office@eumarco.com>',
       to: email,
-      subject: confirmationLink ? 'Confirmă contul tău Eumarco! 🚀' : 'Welcome to Eumarco! 🎉',
+      subject: t('email.welcomeSubject', language),
       html: `
         <!DOCTYPE html>
         <html>

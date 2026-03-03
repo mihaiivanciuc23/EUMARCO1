@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { createClient } from '@/utils/supabase/client'
 import { useLanguage } from '@/components/LanguageProvider'
+import { t } from '@/lib/translations'
 import { AlertCircle, Calendar, Clock, Crown, Loader2 } from 'lucide-react'
 import Link from 'next/link'
 
@@ -46,18 +47,16 @@ export default function SubscriptionDetails() {
             <div className="bg-white p-8 rounded-2xl border border-gray-100 shadow-sm space-y-4">
                 <div className="flex items-center gap-3 text-orange-600">
                     <AlertCircle size={24} />
-                    <h3 className="text-xl font-bold">{language === 'ro' ? 'Niciun abonament activ' : 'No active subscription'}</h3>
+                    <h3 className="text-xl font-bold">{t('subscription.noActive', language)}</h3>
                 </div>
                 <p className="text-gray-500">
-                    {language === 'ro'
-                        ? 'Nu ai un abonament activ. Alege un pachet pentru a accesa toate funcțiile.'
-                        : 'You do not have an active subscription. Choose a package to access all features.'}
+                    {t('subscription.noActiveDesc', language)}
                 </p>
                 <Link
                     href="/packages"
                     className="inline-block bg-navy-900 text-white px-6 py-3 rounded-xl font-bold hover:bg-navy-800 transition-colors"
                 >
-                    {language === 'ro' ? 'Vezi Pachete' : 'View Packages'}
+                    {t('subscription.viewPackages', language)}
                 </Link>
             </div>
         )
@@ -75,7 +74,7 @@ export default function SubscriptionDetails() {
                     </div>
                     <div>
                         <h3 className="text-xl font-bold text-gray-900">{packageName}</h3>
-                        <p className="text-sm text-gray-500">{language === 'ro' ? 'Plan activ' : 'Active plan'}</p>
+                        <p className="text-sm text-gray-500">{t('subscription.activePlan', language)}</p>
                     </div>
                 </div>
                 <div className="flex flex-col items-end gap-2">
@@ -94,14 +93,14 @@ export default function SubscriptionDetails() {
                 <div className="space-y-1">
                     <div className="flex items-center gap-2 text-gray-500 text-sm">
                         <Calendar size={16} />
-                        <span>{language === 'ro' ? 'Început la' : 'Started on'}</span>
+                        <span>{t('subscription.startedOn', language)}</span>
                     </div>
                     <p className="font-bold text-gray-900">{new Date(subscription.start_date).toLocaleDateString()}</p>
                 </div>
                 <div className="space-y-1">
                     <div className="flex items-center gap-2 text-gray-500 text-sm">
                         <Clock size={16} />
-                        <span>{language === 'ro' ? 'Expiră la' : 'Expires on'}</span>
+                        <span>{t('subscription.expiresOn', language)}</span>
                     </div>
                     <p className="font-bold text-gray-900">{new Date(subscription.end_date).toLocaleDateString()}</p>
                 </div>
@@ -112,7 +111,7 @@ export default function SubscriptionDetails() {
                     href="/packages"
                     className="text-blue-600 font-bold hover:text-blue-700 underline underline-offset-4"
                 >
-                    {language === 'ro' ? 'Upgrade Plan' : 'Upgrade Plan'}
+                    {t('subscription.upgradePlan', language)}
                 </Link>
             </div>
         </div>

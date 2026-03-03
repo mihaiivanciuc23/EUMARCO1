@@ -8,6 +8,7 @@ export interface DashboardListing {
     price: string;
     location: string;
     industry: string;
+    category?: string;
     status: ListingStatus;
     is_verified: boolean;
     company_name?: string;
@@ -34,6 +35,8 @@ export interface ListingFormData {
     description: string;
     price: string;
     location: string;
+    city?: string;
+    country?: string;
     industry: string;
     category: string;
     visibility?: 'public' | 'unlisted';

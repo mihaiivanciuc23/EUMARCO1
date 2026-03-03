@@ -69,6 +69,17 @@ export default function DashboardPage() {
         }
 
         fetchStats()
+
+        // Real-time listener for stats updates
+        const listingsStatsChannel = supabase.channel('public:listings_stats')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'listings' }, () => {
+                fetchStats()
+            })
+            .subscribe()
+
+        return () => {
+            supabase.removeChannel(listingsStatsChannel)
+        }
     }, [user, isAdmin, adminLoading])
 
     return (
