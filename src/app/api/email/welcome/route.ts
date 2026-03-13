@@ -41,10 +41,10 @@ export async function POST(request: NextRequest) {
         if (linkError) {
             console.error('Error generating link:', linkError)
             // Fallback to normal welcome email if link generation fails
-            await sendWelcomeEmail(email, undefined, language)
+            await sendWelcomeEmail(email)
         } else {
             const confirmationLink = data.properties.action_link
-            await sendWelcomeEmail(email, confirmationLink, language)
+            await sendWelcomeEmail(email, confirmationLink)
         }
 
         return NextResponse.json({ success: true })

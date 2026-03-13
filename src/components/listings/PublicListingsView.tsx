@@ -59,7 +59,8 @@ export default function PublicListingsView({ listings }: PublicListingsViewProps
             const { data } = await supabaseClient
                 .from('subscriptions').select('package_id')
                 .eq('user_id', user.id).eq('status', 'active')
-                .gt('end_date', new Date().toISOString()).like('package_id', 'buyer%')
+                .gt('end_date', new Date().toISOString())
+            // Grant access to ANY paying subscriber (buyer, seller, franchise, etc.)
             if (data && data.length > 0) setHasBuyerRole(true)
             setCheckingRole(false)
         }

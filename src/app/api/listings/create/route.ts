@@ -19,27 +19,65 @@ export async function POST(req: Request) {
         } = body
 
 
-        // 0. Enforce Listing Limit (1 per role)
-        // We check limits based on the category. Sellers can have 1 'companies', Investors can have 1 'investors'.
+        // 0. Enforce Listing Limit based on active subscription
         const isInvestorCategory = category === 'investors'
 
-        const { count, error: countError } = await supabase
-            .from('listings')
-            .select('*', { count: 'exact', head: true })
+        // Get user's active subscriptions
+        const { data: subscriptions } = await supabase
+            .from('subscriptions')
+            .select('package_id, has_seller_addon')
             .eq('user_id', user.id)
-            .eq('category', isInvestorCategory ? 'investors' : 'companies')
+            .eq('status', 'active')
+            .gt('end_date', new Date().toISOString())
 
-        console.log(`[API] Checking limit for user ${user.id} in category ${category}. Count: ${count}`)
+        // Admins bypass limits
+        const { data: profile } = await supabase
+            .from('profiles')
+            .select('role')
+            .eq('id', user.id)
+            .single()
 
-        if (countError) {
-            console.error('Error checking listing count:', countError)
-            return NextResponse.json({ error: 'Failed to verify listing limits' }, { status: 500 })
+        const isAdmin = profile?.role === 'admin'
+
+        if (!isAdmin) {
+            const hasSeller = subscriptions?.some(s =>
+                s.package_id.includes('seller') ||
+                s.package_id.includes('franchise') ||
+                s.has_seller_addon
+            )
+            const hasBuyer = subscriptions?.some(s => s.package_id.includes('buyer'))
+            const hasSellerAddon = subscriptions?.some(s => s.has_seller_addon)
+
+            // For investor listings: need buyer or seller addon
+            if (isInvestorCategory && !hasBuyer && !hasSellerAddon) {
+                return NextResponse.json({ error: 'You need an active Buyer or Seller+Addon package to post investor listings.' }, { status: 403 })
+            }
+
+            // For company listings: need seller or franchise
+            if (!isInvestorCategory && !hasSeller && subscriptions && subscriptions.length > 0) {
+                return NextResponse.json({ error: 'You need an active Seller or Franchise package to post company listings.' }, { status: 403 })
+            }
+
+            // Count existing listings of same type to enforce 1-per-type limit
+            const { count, error: countError } = await supabase
+                .from('listings')
+                .select('*', { count: 'exact', head: true })
+                .eq('user_id', user.id)
+                .eq('category', isInvestorCategory ? 'investors' : 'companies')
+
+            console.log(`[API] Checking limit for user ${user.id} in category ${category}. Count: ${count}`)
+
+            if (countError) {
+                console.error('Error checking listing count:', countError)
+                return NextResponse.json({ error: 'Failed to verify listing limits' }, { status: 500 })
+            }
+
+            if (count !== null && count >= 1) {
+                console.log(`[API] Limit reached for user ${user.id} in category ${category}`)
+                return NextResponse.json({ error: `Listing limit reached for ${isInvestorCategory ? 'investors' : 'companies'}. You can only have 1 active listing per role.` }, { status: 403 })
+            }
         }
 
-        if (count !== null && count >= 1) {
-            console.log(`[API] Limit reached for user ${user.id} in category ${category}`)
-            return NextResponse.json({ error: `Listing limit reached for ${isInvestorCategory ? 'investors' : 'companies'}. You can only have 1 active listing per role.` }, { status: 403 })
-        }
 
         // 1. Insert Listing
         const { data: listing, error: insertError } = await supabase

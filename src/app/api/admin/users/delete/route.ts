@@ -69,7 +69,7 @@ export async function POST(request: Request) {
             }
         )
 
-        // 3. Delete the user from Auth
+        // 3. Delete the user from Auth (this should cascade-delete profiles/listings via DB rules)
         const { error } = await supabaseAdmin.auth.admin.deleteUser(userId)
 
         if (error) {
@@ -77,10 +77,12 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: error.message }, { status: 500 })
         }
 
-        // Note: Cascade delete in DB should handle Profiles/Listings/Inquiries if configured
-        // If not, we might need manual cleanup:
-        // await supabaseAdmin.from('profiles').delete().eq('id', userId)
+        // 4. Manual cleanup as failsafe (in case DB cascade is not configured)
+        await supabaseAdmin.from('subscriptions').delete().eq('user_id', userId)
+        await supabaseAdmin.from('listings').delete().eq('user_id', userId)
+        await supabaseAdmin.from('profiles').delete().eq('id', userId)
 
+        console.log(`User ${userId} fully deleted from auth + DB`)
         return NextResponse.json({ success: true })
 
     } catch (err: any) {

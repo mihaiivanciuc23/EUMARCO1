@@ -10,11 +10,13 @@ import { useAuth } from '../AuthProvider'
 import { useLanguage } from '../LanguageProvider'
 import { useAdmin } from '@/hooks/useAdmin'
 import { t, languages, Language } from '@/lib/translations'
+import PrivacyPolicyModal from '../ui/PrivacyPolicyModal'
 
 export default function Navbar() {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
     const [isLangMenuOpen, setIsLangMenuOpen] = useState(false)
     const [scrolled, setScrolled] = useState(false)
+    const [isPolicyOpen, setIsPolicyOpen] = useState(false)
 
     const { user, logout } = useAuth()
     const { language, setLanguage } = useLanguage()
@@ -34,7 +36,7 @@ export default function Navbar() {
         { name: t('nav.advertise', language), href: '/advertise' },
         { name: t('nav.packages', language), href: '/packages' },
         { name: t('nav.offers', language), href: '/offers' },
-        { name: t('nav.info', language), href: '/info' },
+        { name: t('nav.info', language), action: () => setIsPolicyOpen(true) },
         { name: t('nav.contact', language), href: '/contact' },
     ]
 
@@ -62,16 +64,44 @@ export default function Navbar() {
 
                     {/* Desktop Nav */}
                     <nav className="hidden lg:flex items-center gap-8">
-                        {navLinks.map((link) => {
+                        {navLinks.map((link, idx) => {
+                            if (link.action) {
+                                return (
+                                    <button
+                                        key={idx}
+                                        onClick={link.action}
+                                        className="relative text-[12px] font-bold uppercase tracking-[0.08em] py-2 group"
+                                        style={{ color: '#0f0f0e', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
+                                        onMouseEnter={e => (e.currentTarget.style.color = '#0050e6')}
+                                        onMouseLeave={e => (e.currentTarget.style.color = '#0f0f0e')}
+                                    >
+                                        {link.name}
+                                        {/* Underline — expands from left */}
+                                        <span
+                                            style={{
+                                                position: 'absolute',
+                                                bottom: 0,
+                                                left: 0,
+                                                height: '1.5px',
+                                                backgroundColor: '#0050e6',
+                                                width: '0%',
+                                                transition: 'width 200ms ease-out',
+                                            }}
+                                            className="group-hover:w-full"
+                                        />
+                                    </button>
+                                )
+                            }
+
                             const isActive = pathname === link.href
                             return (
                                 <Link
                                     key={link.href}
-                                    href={link.href}
-                                    className="relative text-[11px] font-semibold uppercase tracking-[0.1em] py-2 group"
-                                    style={{ color: isActive ? '#0050e6' : '#6b6b68' }}
+                                    href={link.href!}
+                                    className="relative text-[12px] font-bold uppercase tracking-[0.08em] py-2 group"
+                                    style={{ color: isActive ? '#0050e6' : '#0f0f0e' }}
                                     onMouseEnter={e => (e.currentTarget.style.color = '#0050e6')}
-                                    onMouseLeave={e => (e.currentTarget.style.color = isActive ? '#0050e6' : '#6b6b68')}
+                                    onMouseLeave={e => (e.currentTarget.style.color = isActive ? '#0050e6' : '#0f0f0e')}
                                 >
                                     {link.name}
                                     {/* Underline — expands from left */}
@@ -265,19 +295,34 @@ export default function Navbar() {
                             </div>
 
                             <nav className="flex flex-col px-6 py-8 gap-0 flex-1 overflow-y-auto">
-                                {navLinks.map((link) => (
-                                    <Link
-                                        key={link.href}
-                                        href={link.href}
-                                        onClick={() => setIsMobileMenuOpen(false)}
-                                        className="py-4 text-base font-semibold transition-colors"
-                                        style={{
-                                            borderBottom: '1px solid #e8e8e4',
-                                            color: pathname === link.href ? '#0050e6' : '#0f0f0e',
-                                        }}
-                                    >
-                                        {link.name}
-                                    </Link>
+                                {navLinks.map((link, idx) => (
+                                    link.action ? (
+                                        <button
+                                            key={idx}
+                                            onClick={() => { link.action(); setIsMobileMenuOpen(false); }}
+                                            className="text-left py-4 text-base font-semibold transition-colors w-full"
+                                            style={{
+                                                borderBottom: '1px solid #e8e8e4',
+                                                color: '#0f0f0e',
+                                                background: 'none',
+                                            }}
+                                        >
+                                            {link.name}
+                                        </button>
+                                    ) : (
+                                        <Link
+                                            key={link.href!}
+                                            href={link.href!}
+                                            onClick={() => setIsMobileMenuOpen(false)}
+                                            className="py-4 text-base font-semibold transition-colors"
+                                            style={{
+                                                borderBottom: '1px solid #e8e8e4',
+                                                color: pathname === link.href ? '#0050e6' : '#0f0f0e',
+                                            }}
+                                        >
+                                            {link.name}
+                                        </Link>
+                                    )
                                 ))}
 
                                 {/* Language grid */}
@@ -344,6 +389,12 @@ export default function Navbar() {
                     </>
                 )}
             </AnimatePresence>
+
+            {/* Privacy Policy Modal */}
+            <PrivacyPolicyModal
+                isOpen={isPolicyOpen}
+                onClose={() => setIsPolicyOpen(false)}
+            />
         </>
     )
 }

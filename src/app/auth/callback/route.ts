@@ -15,15 +15,26 @@ export async function GET(request: Request) {
 
             const userEmail = data.user.email?.toLowerCase() || ''
 
-            // Send welcome email if it's a new signup (or every login for now, need better logic later)
-            // For now, let's just send it. In a real app, we'd check if user is new.
-            // However, Supabase auth callback usually happens on email confirmation or password reset too.
-            // A better place might be a database trigger on 'auth.users' insert, but we are doing it here for simplicity as requested.
-            // To avoid spamming on every login, we could check if profile exists, but that's an extra query.
-            // Let's assume this callback is hit mainly on signup/confirmation flow for now.
+            // Only send welcome email for NEW users (profile not created yet)
+            // We check if the profile was created very recently (within 30 seconds) to detect signup vs login
             try {
-                const { sendWelcomeEmail } = await import('@/lib/email')
-                await sendWelcomeEmail(userEmail)
+                const { data: profile } = await supabase
+                    .from('profiles')
+                    .select('created_at')
+                    .eq('id', data.user.id)
+                    .single()
+
+                const isNewUser = profile?.created_at
+                    ? (Date.now() - new Date(profile.created_at).getTime()) < 30_000
+                    : true // No profile = definitely new
+
+                if (isNewUser) {
+                    const { sendWelcomeEmail } = await import('@/lib/email')
+                    await sendWelcomeEmail(userEmail)
+                    console.log('Welcome email sent to new user:', userEmail)
+                } else {
+                    console.log('Returning user, skipping welcome email:', userEmail)
+                }
             } catch (e) {
                 console.error('Failed to send welcome email in callback:', e)
             }

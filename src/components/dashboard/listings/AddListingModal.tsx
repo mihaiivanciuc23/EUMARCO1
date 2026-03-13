@@ -405,7 +405,7 @@ export default function AddListingModal({ isOpen, onClose, onSubmit, initialData
                                             required
                                         >
                                             <option value="">{language === 'ro' ? '--Țară--' : '--Country--'}</option>
-                                            {['romania', 'germany', 'italy', 'spain', 'france', 'portugal', 'uk'].map(key => (
+                                            {['albania', 'andorra', 'austria', 'belarus', 'belgium', 'bosnia', 'bulgaria', 'croatia', 'cyprus', 'czechia', 'denmark', 'estonia', 'finland', 'france', 'germany', 'greece', 'hungary', 'iceland', 'ireland', 'italy', 'kosovo', 'latvia', 'liechtenstein', 'lithuania', 'luxembourg', 'malta', 'moldova', 'monaco', 'montenegro', 'netherlands', 'north_macedonia', 'norway', 'poland', 'portugal', 'romania', 'san_marino', 'serbia', 'slovakia', 'slovenia', 'spain', 'sweden', 'switzerland', 'ukraine', 'uk'].map(key => (
                                                 <option key={key} value={key}>{t(`countriesList.${key}`, language)}</option>
                                             ))}
                                         </select>

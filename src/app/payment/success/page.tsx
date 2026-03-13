@@ -5,10 +5,13 @@ import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { CheckCircle, Package, Loader2 } from 'lucide-react'
+import { useLanguage } from '@/components/LanguageProvider'
+import { t } from '@/lib/translations'
 
 function SuccessContent() {
     const searchParams = useSearchParams()
     const packageId = searchParams.get('packageId')
+    const { language } = useLanguage()
 
     return (
         <div className="bg-white/10 backdrop-blur-lg rounded-3xl p-12 shadow-2xl border border-white/20 text-center">
@@ -21,32 +24,38 @@ function SuccessContent() {
                 <CheckCircle className="text-white" size={48} />
             </motion.div>
 
-            <h1 className="text-4xl font-bold text-white mb-4">Payment Successful!</h1>
+            <h1 className="text-4xl font-bold text-white mb-4">{t('payment.successTitle', language) || 'Payment Successful!'}</h1>
             <p className="text-white/70 text-lg mb-8">
-                Thank you for your purchase! Your package has been activated.
+                {t('payment.successDesc', language) || 'Thank you for your purchase! Your package has been activated.'}
             </p>
 
             {packageId && (
                 <div className="bg-white/5 rounded-xl p-6 mb-8 border border-white/10">
                     <div className="flex items-center justify-center gap-3 text-white/80">
                         <Package size={20} />
-                        <span className="font-semibold">Package: {packageId}</span>
+                        <span className="font-semibold">{t('payment.package', language) || 'Package'}: {packageId}</span>
                     </div>
                 </div>
             )}
 
             <div className="space-y-4">
                 <Link
+                    href="/dashboard?action=new-listing"
+                    className="block w-full py-4 px-6 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold hover:from-emerald-400 hover:to-teal-500 transition-all shadow-lg uppercase tracking-wider"
+                >
+                    {t('payment.insertAd', language) || 'INSEREAZA ACUM SAU POSTEAZA UN ANUNT'}
+                </Link>
+                <Link
                     href="/dashboard"
                     className="block w-full py-4 px-6 rounded-xl bg-gradient-to-r from-[#4a5fd9] to-[#7c3aed] text-white font-bold hover:from-[#5a6fe9] hover:to-[#8c4afd] transition-all shadow-lg"
                 >
-                    Go to Dashboard
+                    {t('payment.goToDashboard', language) || 'Go to Dashboard'}
                 </Link>
                 <Link
                     href="/"
                     className="block w-full py-4 px-6 rounded-xl bg-white/10 text-white font-semibold hover:bg-white/20 transition-all border border-white/20"
                 >
-                    Go to Homepage
+                    {t('payment.goToHome', language) || 'Go to Homepage'}
                 </Link>
             </div>
         </div>

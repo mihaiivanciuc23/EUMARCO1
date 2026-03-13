@@ -391,7 +391,7 @@ export default function PackagesPage() {
                                         )}
                                     </button>
                                     <p className="text-center" style={{ fontSize: '11px', color: '#6b6b68' }}>
-                                        Prin cumpărare, ești de acord cu Termenii și Condițiile platformei Eumarco.
+                                        {t('packagesPage.termsAgreement', language)}
                                     </p>
                                 </div>
                             </div>

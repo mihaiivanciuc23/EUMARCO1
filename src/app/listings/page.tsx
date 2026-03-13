@@ -53,7 +53,9 @@ export default function ListingsPage() {
 
     // Static data for filters to match ad publishing
     const industryKeys = ['food', 'medicine', 'technology', 'realEstate', 'manufacturing', 'retail', 'services', 'energy', 'construction', 'logistics', 'other']
-    const countryKeys = ['romania', 'germany', 'italy', 'spain', 'france', 'portugal', 'uk']
+    const countryKeys = [
+        'albania', 'andorra', 'austria', 'belarus', 'belgium', 'bosnia', 'bulgaria', 'croatia', 'cyprus', 'czechia', 'denmark', 'estonia', 'finland', 'france', 'germany', 'greece', 'hungary', 'iceland', 'ireland', 'italy', 'kosovo', 'latvia', 'liechtenstein', 'lithuania', 'luxembourg', 'malta', 'moldova', 'monaco', 'montenegro', 'netherlands', 'north_macedonia', 'norway', 'poland', 'portugal', 'romania', 'san_marino', 'serbia', 'slovakia', 'slovenia', 'spain', 'sweden', 'switzerland', 'ukraine', 'uk'
+    ]
 
     const filteredListings = listings.filter(listing => {
         // --- Category tab filter ---
