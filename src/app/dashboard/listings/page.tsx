@@ -263,8 +263,9 @@ export default function DashboardListingsPage() {
                                 <button
                                     onClick={() => {
                                         const sellerListings = listings.filter(l => l.category !== 'investors')
+                                        const isUnlimitedUser = user?.email === 'office@eumarco.com'
                                         setModalCategory('companies')
-                                        if (!isAdmin && sellerListings.length >= 1) {
+                                        if (!isUnlimitedUser && sellerListings.length >= 1) {
                                             openEditModal(sellerListings[0])
                                         } else {
                                             setIsAddModalOpen(true)
@@ -272,8 +273,8 @@ export default function DashboardListingsPage() {
                                     }}
                                     className="flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors shadow-lg w-fit bg-blue-600 hover:bg-blue-700 text-white shadow-blue-600/20"
                                 >
-                                    {(!isAdmin && listings.filter(l => l.category !== 'investors').length >= 1) ? <Edit size={20} /> : <Plus size={20} />}
-                                    {(!isAdmin && listings.filter(l => l.category !== 'investors').length >= 1) ? t('addListingModal.editListing', language) : t('dashboardListings.insertAdPublish', language)}
+                                    {(user?.email !== 'office@eumarco.com' && listings.filter(l => l.category !== 'investors').length >= 1) ? <Edit size={20} /> : <Plus size={20} />}
+                                    {(user?.email !== 'office@eumarco.com' && listings.filter(l => l.category !== 'investors').length >= 1) ? t('addListingModal.editListing', language) : t('dashboardListings.insertAdPublish', language)}
                                 </button>
                             </div>
                         )}
@@ -284,8 +285,9 @@ export default function DashboardListingsPage() {
                                 <button
                                     onClick={() => {
                                         const investorListings = listings.filter(l => l.category === 'investors')
+                                        const isUnlimitedUser = user?.email === 'office@eumarco.com'
                                         setModalCategory('investors')
-                                        if (!isAdmin && investorListings.length >= 1) {
+                                        if (!isUnlimitedUser && investorListings.length >= 1) {
                                             openEditModal(investorListings[0])
                                         } else {
                                             setIsAddModalOpen(true)
@@ -293,8 +295,8 @@ export default function DashboardListingsPage() {
                                     }}
                                     className="flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors shadow-lg w-fit bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/20"
                                 >
-                                    {(!isAdmin && listings.filter(l => l.category === 'investors').length >= 1) ? <Edit size={20} /> : <Plus size={20} />}
-                                    {(!isAdmin && listings.filter(l => l.category === 'investors').length >= 1) ? t('addListingModal.editListing', language) : 'Add Investor Listing'}
+                                    {(user?.email !== 'office@eumarco.com' && listings.filter(l => l.category === 'investors').length >= 1) ? <Edit size={20} /> : <Plus size={20} />}
+                                    {(user?.email !== 'office@eumarco.com' && listings.filter(l => l.category === 'investors').length >= 1) ? t('addListingModal.editListing', language) : 'Add Investor Listing'}
                                 </button>
                             </div>
                         )}

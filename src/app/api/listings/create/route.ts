@@ -38,8 +38,9 @@ export async function POST(req: Request) {
             .single()
 
         const isAdmin = profile?.role === 'admin'
+        const isUnlimitedUser = user.email === 'office@eumarco.com'
 
-        if (!isAdmin) {
+        if (!isUnlimitedUser) {
             const hasSeller = subscriptions?.some(s =>
                 s.package_id.includes('seller') ||
                 s.package_id.includes('franchise') ||

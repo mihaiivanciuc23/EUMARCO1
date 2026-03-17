@@ -55,6 +55,16 @@ export default function AddListingModal({ isOpen, onClose, onSubmit, initialData
             const { data: { user } } = await supabase.auth.getUser()
             if (!user) return
 
+            const isUnlimitedUser = user.email === 'office@eumarco.com'
+
+            if (isUnlimitedUser) {
+                setListingLimit(999)
+                setCurrentListingCount(0)
+                setIsLimitReached(false)
+                setLimitLoading(false)
+                return
+            }
+
             // 1. Get limit from SQL function
             const { data: limit, error: limitError } = await supabase
                 .rpc('get_user_listing_limit', { user_uuid: user.id })

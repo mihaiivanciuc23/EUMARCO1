@@ -78,7 +78,7 @@ export default function AdvertisePage() {
         if (!user) { alert('Please log in.'); return }
         const isInvestor = data.category === 'investors'
         const alreadyHas = isInvestor ? existingInvestorListing : existingSellerListing
-        if (!isAdmin && alreadyHas) { alert(t('advertisePage.limitReachedAlert', language)); return }
+        if (alreadyHas) { alert(t('advertisePage.limitReachedAlert', language)); return }
         const { error } = await supabase.from('listings').insert({
             user_id: user.id, title: { en: data.title }, description: { en: data.description }, price: data.price,
             location: { en: data.location }, industry: { en: data.industry }, category: data.category,
