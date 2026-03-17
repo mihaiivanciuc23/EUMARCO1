@@ -10,11 +10,11 @@ import Link from 'next/link'
 export default function SubscriptionDetails() {
     const { language } = useLanguage()
     const supabase = createClient()
-    const [subscription, setSubscription] = useState<any>(null)
+    const [subscriptions, setSubscriptions] = useState<any[]>([])
     const [loading, setLoading] = useState(true)
 
     useEffect(() => {
-        async function fetchSubscription() {
+        async function fetchSubscriptions() {
             const { data: { user } } = await supabase.auth.getUser()
             if (!user) return
 
@@ -25,15 +25,13 @@ export default function SubscriptionDetails() {
                 .eq('status', 'active')
                 .gt('end_date', new Date().toISOString())
                 .order('end_date', { ascending: false })
-                .limit(1)
-                .single()
 
             if (data) {
-                setSubscription(data)
+                setSubscriptions(data)
             }
             setLoading(false)
         }
-        fetchSubscription()
+        fetchSubscriptions()
     }, [])
 
     if (loading) return (
@@ -42,7 +40,7 @@ export default function SubscriptionDetails() {
         </div>
     )
 
-    if (!subscription) {
+    if (subscriptions.length === 0) {
         return (
             <div className="bg-white p-8 rounded-2xl border border-gray-100 shadow-sm space-y-4">
                 <div className="flex items-center gap-3 text-orange-600">
@@ -62,51 +60,57 @@ export default function SubscriptionDetails() {
         )
     }
 
-    const packageName = subscription.package_id.split('-').map((word: string) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
-    const isSellerAddon = subscription.has_seller_addon
-
     return (
-        <div className="bg-white p-8 rounded-2xl border border-gray-100 shadow-sm space-y-6">
-            <div className="flex items-center justify-between flex-wrap gap-4">
-                <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600">
-                        <Crown size={24} />
-                    </div>
-                    <div>
-                        <h3 className="text-xl font-bold text-gray-900">{packageName}</h3>
-                        <p className="text-sm text-gray-500">{t('subscription.activePlan', language)}</p>
-                    </div>
-                </div>
-                <div className="flex flex-col items-end gap-2">
-                    <span className="px-3 py-1 bg-green-50 text-green-600 text-xs font-bold rounded-full border border-green-100 uppercase tracking-wider">
-                        Active
-                    </span>
-                    {isSellerAddon && (
-                        <span className="px-3 py-1 bg-emerald-50 text-emerald-600 text-xs font-bold rounded-full border border-emerald-100 uppercase tracking-wider">
-                            + Seller Addon
-                        </span>
-                    )}
-                </div>
-            </div>
+        <div className="space-y-6">
+            {subscriptions.map((sub, idx) => {
+                const packageName = sub.package_id.split('-').map((word: string) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
+                const isSellerAddon = sub.has_seller_addon
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-gray-50 p-6 rounded-xl">
-                <div className="space-y-1">
-                    <div className="flex items-center gap-2 text-gray-500 text-sm">
-                        <Calendar size={16} />
-                        <span>{t('subscription.startedOn', language)}</span>
-                    </div>
-                    <p className="font-bold text-gray-900">{new Date(subscription.start_date).toLocaleDateString()}</p>
-                </div>
-                <div className="space-y-1">
-                    <div className="flex items-center gap-2 text-gray-500 text-sm">
-                        <Clock size={16} />
-                        <span>{t('subscription.expiresOn', language)}</span>
-                    </div>
-                    <p className="font-bold text-gray-900">{new Date(subscription.end_date).toLocaleDateString()}</p>
-                </div>
-            </div>
+                return (
+                    <div key={idx} className="bg-white p-8 rounded-2xl border border-gray-100 shadow-sm space-y-6">
+                        <div className="flex items-center justify-between flex-wrap gap-4">
+                            <div className="flex items-center gap-4">
+                                <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600">
+                                    <Crown size={24} />
+                                </div>
+                                <div>
+                                    <h3 className="text-xl font-bold text-gray-900">{packageName}</h3>
+                                    <p className="text-sm text-gray-500">{t('subscription.activePlan', language)}</p>
+                                </div>
+                            </div>
+                            <div className="flex flex-col items-end gap-2">
+                                <span className="px-3 py-1 bg-green-50 text-green-600 text-xs font-bold rounded-full border border-green-100 uppercase tracking-wider">
+                                    Active
+                                </span>
+                                {isSellerAddon && (
+                                    <span className="px-3 py-1 bg-emerald-50 text-emerald-600 text-xs font-bold rounded-full border border-emerald-100 uppercase tracking-wider">
+                                        + Seller Addon
+                                    </span>
+                                )}
+                            </div>
+                        </div>
 
-            <div className="pt-2">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-gray-50 p-6 rounded-xl">
+                            <div className="space-y-1">
+                                <div className="flex items-center gap-2 text-gray-500 text-sm">
+                                    <Calendar size={16} />
+                                    <span>{t('subscription.startedOn', language)}</span>
+                                </div>
+                                <p className="font-bold text-gray-900">{new Date(sub.start_date).toLocaleDateString()}</p>
+                            </div>
+                            <div className="space-y-1">
+                                <div className="flex items-center gap-2 text-gray-500 text-sm">
+                                    <Clock size={16} />
+                                    <span>{t('subscription.expiresOn', language)}</span>
+                                </div>
+                                <p className="font-bold text-gray-900">{new Date(sub.end_date).toLocaleDateString()}</p>
+                            </div>
+                        </div>
+                    </div>
+                )
+            })}
+
+            <div className="pt-2 text-center">
                 <Link
                     href="/packages"
                     className="text-blue-600 font-bold hover:text-blue-700 underline underline-offset-4"

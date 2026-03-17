@@ -55,7 +55,7 @@ export default function RootLayout({
         </Script>
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-[#1a1442] text-white selection:bg-accent selection:text-white`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-[#fafaf8] text-[#0f0f0e] selection:bg-accent selection:text-white`}
       >
         <LanguageProvider>
           <AuthProvider>

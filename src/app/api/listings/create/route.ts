@@ -91,7 +91,8 @@ export async function POST(req: Request) {
                 industry,
                 category,
                 visibility: visibility || 'public',
-                status: 'pending', // Default to pending until approved? Or active? The UI set it to pending.
+                status: 'active',
+ // Default to pending until approved? Or active? The UI set it to pending.
                 is_verified: false,
                 company_name,
                 cui,

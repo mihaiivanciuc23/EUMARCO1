@@ -6,15 +6,18 @@ import { ArrowRight, Facebook, Linkedin, Instagram, Youtube, Twitter } from 'luc
 import { useLanguage } from '@/components/LanguageProvider'
 import { t } from '@/lib/translations'
 import PrivacyPolicyModal from '@/components/ui/PrivacyPolicyModal'
+import { useRouter } from 'next/navigation'
 
 export default function Footer() {
     const { language } = useLanguage()
     const [email, setEmail] = useState('')
     const [emailStatus, setEmailStatus] = useState<'idle' | 'ok' | 'err'>('idle')
     const [isPolicyOpen, setIsPolicyOpen] = useState(false)
+    const router = useRouter() // Initialized useRouter
 
     const legalLinks = [
         { labelKey: 'footer.privacy', action: () => setIsPolicyOpen(true) },
+        { labelKey: 'footer.impressum', action: () => router.push('/impressum') }, // Added Impressum link
         { labelKey: 'footer.terms', action: () => setIsPolicyOpen(true) },
         { labelKey: 'footer.cookies', action: () => setIsPolicyOpen(true) },
     ]
