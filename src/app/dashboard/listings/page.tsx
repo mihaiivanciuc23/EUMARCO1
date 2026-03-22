@@ -1,8 +1,8 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { Plus, List, CheckCircle2, AlertCircle, LayoutDashboard, Globe, Lock, Search, Filter, HelpCircle, Briefcase, TrendingUp, LayoutGrid, Edit } from 'lucide-react'
+import { Plus, List, CheckCircle2, AlertCircle, LayoutDashboard, Globe, Lock, Search, Filter, HelpCircle, Briefcase, TrendingUp, LayoutGrid, Edit, Loader2 } from 'lucide-react'
 import ListingsTable from '@/components/dashboard/listings/ListingsTable'
 import AddListingModal from '@/components/dashboard/listings/AddListingModal'
 import { DashboardListing, ListingFormData } from '@/types/dashboard'
@@ -15,7 +15,7 @@ import { useLanguage } from '@/components/LanguageProvider'
 
 const supabase = createClient()
 
-export default function DashboardListingsPage() {
+function DashboardListingsContent() {
     const { user } = useAuth()
     const { isAdmin, loading: adminLoading } = useAdmin()
     const { language } = useLanguage()
@@ -412,5 +412,17 @@ export default function DashboardListingsPage() {
                 defaultCategory={modalCategory}
             />
         </div>
+    )
+}
+
+export default function DashboardListingsPage() {
+    return (
+        <Suspense fallback={
+            <div className="flex bg-[#fafaf8] min-h-screen pt-32 pb-24 px-6 items-center justify-center">
+                <Loader2 className="animate-spin text-[#1a1a1a]" size={32} />
+            </div>
+        }>
+            <DashboardListingsContent />
+        </Suspense>
     )
 }
