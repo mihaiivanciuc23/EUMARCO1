@@ -35,35 +35,30 @@ $$;
 CREATE OR REPLACE FUNCTION get_user_listing_limit(user_uuid UUID)
 RETURNS INTEGER LANGUAGE plpgsql AS $$
 DECLARE
-    active_pkg TEXT;
-    has_addon BOOLEAN;
+    total_limit INTEGER := 0;
+    sub RECORD;
 BEGIN
-    -- Get the most powerful active subscription
-    SELECT package_id, has_seller_addon INTO active_pkg, has_addon
-    FROM subscriptions
-    WHERE user_id = user_uuid
-      AND status = 'active'
-      AND end_date > NOW()
-    ORDER BY 
-        CASE 
-            WHEN package_id = 'franchise-premium' THEN 1
-            WHEN package_id = 'franchise-standard' THEN 2
-            WHEN package_id LIKE 'seller-%' THEN 3
-            WHEN has_seller_addon = TRUE THEN 4 -- Buyer with seller addon
-            ELSE 5
-        END ASC
-    LIMIT 1;
-
-    -- Return limit based on package and addon
-    IF active_pkg = 'franchise-premium' THEN
-        RETURN 5;
-    ELSIF active_pkg IS NOT NULL THEN
-        -- If it's a dedicated seller package OR a buyer package with the addon
-        IF active_pkg LIKE 'seller-%' OR active_pkg LIKE 'franchise-%' OR has_addon = TRUE THEN
-            RETURN 1;
+    FOR sub IN 
+        SELECT package_id, has_seller_addon 
+        FROM subscriptions 
+        WHERE user_id = user_uuid 
+          AND status = 'active' 
+          AND end_date > NOW()
+    LOOP
+        IF sub.package_id = 'franchise-premium' THEN
+            total_limit := total_limit + 5;
+        ELSIF sub.package_id = 'franchise-standard' OR sub.package_id LIKE 'seller-%' OR sub.has_seller_addon = TRUE THEN
+            total_limit := total_limit + 1;
+        ELSIF sub.package_id LIKE 'buyer-%' THEN
+            -- Basic buyer (no addon) gets 0 seller listings but 1 investor listing?
+            -- Actually, let's just make it 1 for investor listings.
+            -- This function is slightly ambiguous because it doesn't know the category.
+            -- But for now, let's make it return the SELLER limit specifically,
+            -- and the frontend handles the investor one.
+            NULL;
         END IF;
-    END IF;
-    
-    RETURN 0; -- Default: no publishing rights
+    END LOOP;
+
+    RETURN total_limit;
 END;
 $$;

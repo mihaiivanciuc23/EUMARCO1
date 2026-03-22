@@ -65,29 +65,46 @@ export default function AddListingModal({ isOpen, onClose, onSubmit, initialData
                 return
             }
 
-            // 1. Get limit from SQL function
-            const { data: limit, error: limitError } = await supabase
-                .rpc('get_user_listing_limit', { user_uuid: user.id })
+            // 1. Get all active subscriptions to calculate limits locally
+            const { data: subs, error: subsError } = await supabase
+                .from('subscriptions')
+                .select('package_id, has_seller_addon')
+                .eq('user_id', user.id)
+                .eq('status', 'active')
+                .gt('end_date', new Date().toISOString())
 
-            // 2. Count existing listings of the SAME category type
-            // (buyer+seller addon users can have 1 seller + 1 investor separately)
-            const isInvestorModal = defaultCategory === 'investors'
-            let countQuery = supabase
+            let sellerLimit = 0
+            let buyerLimit = 0
+
+            subs?.forEach(s => {
+                if (s.package_id.includes('franchise-premium')) {
+                    sellerLimit += 5
+                    buyerLimit += 5
+                } else if (s.package_id.includes('franchise-standard')) {
+                    sellerLimit += 1
+                    buyerLimit += 1
+                } else if (s.package_id.includes('seller')) {
+                    sellerLimit += 1
+                } else if (s.package_id.includes('buyer')) {
+                    buyerLimit += 1
+                }
+                if (s.has_seller_addon) sellerLimit += 1
+            })
+
+            // 2. Count existing listings of the target category
+            const isInvestorModal = defaultCategory === 'investors' || formData.category === 'investors'
+            const currentLimit = isInvestorModal ? buyerLimit : sellerLimit
+
+            const { count, error: countError } = await supabase
                 .from('listings')
                 .select('*', { count: 'exact', head: true })
                 .eq('user_id', user.id)
-            // Only count listings in the same category as what we're adding
-            if (isInvestorModal) {
-                countQuery = countQuery.eq('category', 'investors')
-            } else {
-                countQuery = countQuery.neq('category', 'investors')
-            }
-            const { count, error: countError } = await countQuery
+                .eq('category', isInvestorModal ? 'investors' : 'companies')
+                .in('status', ['active', 'pending'])
 
-            const finalLimit = (hasSellerAddon || isInvestorModal) ? Math.max(limit || 0, 1) : (limit || 0)
-            setListingLimit(finalLimit)
+            setListingLimit(currentLimit)
             setCurrentListingCount(count || 0)
-            setIsLimitReached((count || 0) >= finalLimit)
+            setIsLimitReached((count || 0) >= currentLimit)
             setLimitLoading(false)
         }
 

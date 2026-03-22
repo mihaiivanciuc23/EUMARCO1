@@ -41,30 +41,45 @@ export async function POST(req: Request) {
         const isUnlimitedUser = user.email === 'office@eumarco.com'
 
         if (!isUnlimitedUser) {
-            const hasSeller = subscriptions?.some(s =>
-                s.package_id.includes('seller') ||
-                s.package_id.includes('franchise') ||
-                s.has_seller_addon
-            )
-            const hasBuyer = subscriptions?.some(s => s.package_id.includes('buyer'))
-            const hasSellerAddon = subscriptions?.some(s => s.has_seller_addon)
+            // Calculate total allowed listings based on active subscriptions
+            let sellerLimit = 0
+            let buyerLimit = 0
 
-            // For investor listings: need buyer or seller addon
-            if (isInvestorCategory && !hasBuyer && !hasSellerAddon) {
-                return NextResponse.json({ error: 'You need an active Buyer or Seller+Addon package to post investor listings.' }, { status: 403 })
+            subscriptions?.forEach(s => {
+                if (s.package_id.includes('franchise-premium')) {
+                    sellerLimit += 5
+                    buyerLimit += 5 // Franchise gets both
+                } else if (s.package_id.includes('franchise-standard')) {
+                    sellerLimit += 1
+                    buyerLimit += 1
+                } else if (s.package_id.includes('seller')) {
+                    sellerLimit += 1
+                } else if (s.package_id.includes('buyer')) {
+                    buyerLimit += 1
+                }
+                
+                if (s.has_seller_addon) {
+                    sellerLimit += 1
+                }
+            })
+
+            // Role check
+            if (isInvestorCategory && buyerLimit === 0) {
+                return NextResponse.json({ error: 'You need an active Buyer package to post investor listings.' }, { status: 403 })
+            }
+            if (!isInvestorCategory && sellerLimit === 0) {
+                return NextResponse.json({ error: 'You need an active Seller package to post company listings.' }, { status: 403 })
             }
 
-            // For company listings: need seller or franchise
-            if (!isInvestorCategory && !hasSeller && subscriptions && subscriptions.length > 0) {
-                return NextResponse.json({ error: 'You need an active Seller or Franchise package to post company listings.' }, { status: 403 })
-            }
+            const currentLimit = isInvestorCategory ? buyerLimit : sellerLimit
 
-            // Count existing listings of same type to enforce 1-per-type limit
+            // Count existing listings of same type (only active/pending count against limit)
             const { count, error: countError } = await supabase
                 .from('listings')
                 .select('*', { count: 'exact', head: true })
                 .eq('user_id', user.id)
                 .eq('category', isInvestorCategory ? 'investors' : 'companies')
+                .in('status', ['active', 'pending'])
 
             console.log(`[API] Checking limit for user ${user.id} in category ${category}. Count: ${count}`)
 
@@ -73,9 +88,9 @@ export async function POST(req: Request) {
                 return NextResponse.json({ error: 'Failed to verify listing limits' }, { status: 500 })
             }
 
-            if (count !== null && count >= 1) {
-                console.log(`[API] Limit reached for user ${user.id} in category ${category}`)
-                return NextResponse.json({ error: `Listing limit reached for ${isInvestorCategory ? 'investors' : 'companies'}. You can only have 1 active listing per role.` }, { status: 403 })
+            if (count !== null && count >= currentLimit) {
+                console.log(`[API] Limit reached for user ${user.id} in category ${category}. Limit: ${currentLimit}, Count: ${count}`)
+                return NextResponse.json({ error: `Listing limit reached for ${isInvestorCategory ? 'investors' : 'companies'}. Your current plan allows ${currentLimit} active listing(s).` }, { status: 403 })
             }
         }
 
@@ -92,8 +107,7 @@ export async function POST(req: Request) {
                 industry,
                 category,
                 visibility: visibility || 'public',
-                status: 'active',
- // Default to pending until approved? Or active? The UI set it to pending.
+                status: 'pending', // Set to pending for admin approval
                 is_verified: false,
                 company_name,
                 cui,

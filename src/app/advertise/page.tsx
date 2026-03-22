@@ -23,6 +23,10 @@ export default function AdvertisePage() {
     const [isBuyerOnly, setIsBuyerOnly] = useState(false)
     const [hasBuyerPackage, setHasBuyerPackage] = useState(false)
     const [hasSellerAddon, setHasSellerAddon] = useState(false)
+    const [sellerLimit, setSellerLimit] = useState(0)
+    const [buyerLimit, setBuyerLimit] = useState(0)
+    const [sellerCount, setSellerCount] = useState(0)
+    const [investorCount, setInvestorCount] = useState(0)
     const [modalCategory, setModalCategory] = useState('companies')
     const [checkingRole, setCheckingRole] = useState(true)
     const [existingSellerListing, setExistingSellerListing] = useState<any | null>(null)
@@ -32,29 +36,49 @@ export default function AdvertisePage() {
     useEffect(() => {
         async function checkRoleAndLimit() {
             if (!user) { setCheckingRole(false); return }
-            const { data } = await supabase
+            const { data: subs } = await supabase
                 .from('subscriptions').select('package_id, has_seller_addon')
                 .eq('user_id', user.id).eq('status', 'active').gt('end_date', new Date().toISOString())
-            if (data && data.length > 0) {
-                const hasSeller = data.some(s => s.package_id.includes('seller') || s.package_id.includes('franchise') || s.has_seller_addon)
-                const hasBuyer = data.some(s => s.package_id.includes('buyer'))
-                setHasBuyerPackage(hasBuyer)
-                setHasSellerAddon(data.some(s => s.has_seller_addon))
-                setIsBuyerOnly(hasBuyer && !hasSeller)
-            }
-            setCheckingRole(false)
-            // Fetch all user listings, then split client-side
-            // (avoids PostgreSQL NULL != 'investors' issue)
-            const { data: allUserListings } = await supabase
-                .from('listings').select('*')
+            
+            let sellerLimit = 0
+            let buyerLimit = 0
+
+            subs?.forEach(s => {
+                if (s.package_id.includes('franchise-premium')) {
+                    sellerLimit += 5
+                    buyerLimit += 5
+                } else if (s.package_id.includes('franchise-standard')) {
+                    sellerLimit += 1
+                    buyerLimit += 1
+                } else if (s.package_id.includes('seller')) {
+                    sellerLimit += 1
+                } else if (s.package_id.includes('buyer')) {
+                    buyerLimit += 1
+                }
+                if (s.has_seller_addon) sellerLimit += 1
+            })
+
+            const { data: activeListings } = await supabase
+                .from('listings').select('id, category, title, status')
                 .eq('user_id', user.id)
-                .order('created_at', { ascending: false })
-            if (allUserListings) {
-                const seller = allUserListings.find(l => l.category !== 'investors')
-                const investor = allUserListings.find(l => l.category === 'investors')
-                if (seller) setExistingSellerListing(seller)
-                if (investor) setExistingInvestorListing(investor)
-            }
+                .in('status', ['active', 'pending'])
+
+            const sellerCount = activeListings ? activeListings.filter(l => l.category !== 'investors').length : 0
+            const investorCount = activeListings ? activeListings.filter(l => l.category === 'investors').length : 0
+
+            setHasBuyerPackage(buyerLimit > 0)
+            setHasSellerAddon(subs?.some(s => s.has_seller_addon) || false)
+            setIsBuyerOnly(buyerLimit > 0 && sellerLimit === 0)
+            setExistingSellerListing(activeListings?.find(l => l.category !== 'investors') || null)
+            setExistingInvestorListing(activeListings?.find(l => l.category === 'investors') || null)
+            
+            // Store total counts/limits for UI logic
+            setSellerLimit(sellerLimit)
+            setBuyerLimit(buyerLimit)
+            setSellerCount(sellerCount)
+            setInvestorCount(investorCount)
+            
+            setCheckingRole(false)
         }
         checkRoleAndLimit()
     }, [user])
@@ -77,23 +101,20 @@ export default function AdvertisePage() {
     const handleAddListing = async (data: ListingFormData) => {
         if (!user) { alert('Please log in.'); return }
         const isInvestor = data.category === 'investors'
-        const alreadyHas = isInvestor ? existingInvestorListing : existingSellerListing
-        if (alreadyHas) { alert(t('advertisePage.limitReachedAlert', language)); return }
-        const { error } = await supabase.from('listings').insert({
-            user_id: user.id, title: { en: data.title }, description: { en: data.description }, price: data.price,
-            location: { en: data.location }, industry: { en: data.industry }, category: data.category,
-            status: 'pending', is_verified: false, company_name: data.company_name, cui: data.cui,
-            years_in_business: data.years_in_business ? parseInt(data.years_in_business.toString().replace('range', ''), 10) : null,
-            revenue_annual: data.revenue_annual, ebitda: data.ebitda,
-            employees: data.employees ? parseInt(data.employees.toString().replace('range', ''), 10) : null,
-            image_url: data.image, visibility: data.visibility || 'public', gallery_urls: data.gallery_urls,
-        })
-        if (error) alert('Error: ' + error.message)
-        else {
+        
+        try {
+            const res = await fetch('/api/listings/create', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            const result = await res.json()
+            if (!res.ok) throw new Error(result.error || 'Failed to create listing')
+            
             alert('Submitted! Pending approval.');
-            if (isInvestor) setExistingInvestorListing(null) // will re-fetch on next render
-            else setExistingSellerListing(null)
-            setIsAddModalOpen(false)
+            window.location.reload(); // Refresh to update limits/listings
+        } catch (error: any) {
+            alert('Error: ' + error.message)
         }
     }
 
@@ -118,7 +139,7 @@ export default function AdvertisePage() {
                         {t('advertisePage.buyerRoleWarning', language)}
                     </div>
                 )
-                if (existingSellerListing) return (
+                if (sellerCount >= sellerLimit && sellerLimit > 0 && existingSellerListing) return (
                     <div className="space-y-2 w-full">
                         <div className="py-2 px-3 text-xs font-semibold text-center"
                             style={{ backgroundColor: '#f0f4ff', border: '1px solid #c7d7ff', borderRadius: '4px', color: '#0050e6' }}>
@@ -170,7 +191,7 @@ export default function AdvertisePage() {
             footerKey: 'advertisePage.requiresBuyer',
             renderCTA: () => {
                 if (user && hasBuyerPackage) {
-                    if (existingInvestorListing) return (
+                    if (investorCount >= buyerLimit && buyerLimit > 0 && existingInvestorListing) return (
                         <div className="space-y-2 w-full">
                             <div className="py-2 px-3 text-xs font-semibold text-center"
                                 style={{ backgroundColor: '#f0fff4', border: '1px solid #bbf7d0', borderRadius: '4px', color: '#1a8a5a' }}>
@@ -295,7 +316,9 @@ export default function AdvertisePage() {
                                 </div>
 
                                 <p style={{ fontSize: '0.6875rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#6b6b68', marginTop: '1rem', textAlign: 'center' }}>
-                                    {t(card.footerKey, language)}
+                                    {((card.label === 'SELLER' && sellerLimit > 0) || (card.label === 'BUYER / INVESTOR' && buyerLimit > 0)) 
+                                        ? (language === 'ro' ? 'Pachet Activ' : 'Active Package')
+                                        : t(card.footerKey, language)}
                                 </p>
                             </motion.div>
                         ))}

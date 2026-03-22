@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Plus, LayoutGrid, List as ListIcon, Loader2, Edit } from 'lucide-react'
+import { useSearchParams } from 'next/navigation'
+import { Plus, List, CheckCircle2, AlertCircle, LayoutDashboard, Globe, Lock, Search, Filter, HelpCircle, Briefcase, TrendingUp, LayoutGrid, Edit } from 'lucide-react'
 import ListingsTable from '@/components/dashboard/listings/ListingsTable'
 import AddListingModal from '@/components/dashboard/listings/AddListingModal'
 import { DashboardListing, ListingFormData } from '@/types/dashboard'
@@ -29,6 +30,9 @@ export default function DashboardListingsPage() {
     const [hasSellerAddon, setHasSellerAddon] = useState(false)
     const [modalCategory, setModalCategory] = useState<'companies' | 'investors'>('companies')
     const [checkingRole, setCheckingRole] = useState(true)
+
+    const searchParams = useSearchParams()
+    const action = searchParams.get('action')
 
     useEffect(() => {
         async function checkRole() {
@@ -66,6 +70,26 @@ export default function DashboardListingsPage() {
         }
         checkRole()
     }, [user])
+
+    useEffect(() => {
+        if (action === 'new-listing' && user && !isAddModalOpen) {
+            // Check if user has seller or buyer access to set default category
+            async function setInitialCategory() {
+                const { data: subs } = await supabase
+                    .from('subscriptions').select('package_id')
+                    .eq('user_id', user?.id).eq('status', 'active')
+                
+                const hasSeller = subs?.some(s => s.package_id.includes('seller') || s.package_id.includes('franchise'))
+                const hasBuyer = subs?.some(s => s.package_id.includes('buyer'))
+                
+                if (hasSeller) setModalCategory('companies')
+                else if (hasBuyer) setModalCategory('investors')
+                
+                setIsAddModalOpen(true)
+            }
+            setInitialCategory()
+        }
+    }, [action, user, isAddModalOpen])
 
     useEffect(() => {
         if (user) {
