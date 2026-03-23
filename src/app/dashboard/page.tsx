@@ -1,9 +1,10 @@
 'use client'
 
-import { Users, Eye, MousePointerClick, TrendingUp } from 'lucide-react'
+import { Users, Eye, MousePointerClick, TrendingUp, Plus } from 'lucide-react'
 import StatsCard from '@/components/dashboard/StatsCard'
 import OverviewChart from '@/components/dashboard/OverviewChart'
 import RecentActivity from '@/components/dashboard/RecentActivity'
+import Link from 'next/link'
 import SubscriptionStatus from '@/components/dashboard/SubscriptionStatus'
 import { useLanguage } from '@/components/LanguageProvider'
 import { t } from '@/lib/translations'
@@ -84,9 +85,18 @@ export default function DashboardPage() {
 
     return (
         <div className="space-y-8">
-            <div className="flex items-center justify-between">
-                <h1 className="text-2xl font-bold text-gray-900">{t('dashboard.overview.title', language)}</h1>
-                <p className="text-sm text-gray-500">{t('dashboard.overview.lastUpdated', language)}: {t('dashboard.overview.justNow', language)}</p>
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h1 className="text-2xl font-bold text-gray-900">{t('dashboard.overview.title', language)}</h1>
+                    <p className="text-sm text-gray-500">{t('dashboard.overview.lastUpdated', language)}: {t('dashboard.overview.justNow', language)}</p>
+                </div>
+                <Link
+                    href="/dashboard/listings?action=new-listing"
+                    className="flex items-center justify-center gap-2 px-6 py-3 bg-[#0050e6] text-white rounded-lg font-bold hover:bg-[#003eb3] transition-all shadow-md uppercase tracking-wider text-xs"
+                >
+                    <Plus size={16} />
+                    {t('dashboardListings.insertAdPublish', language) || 'INSEREAZĂ ANUNȚ'}
+                </Link>
             </div>
 
             {/* Stats Grid */}

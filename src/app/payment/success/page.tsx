@@ -14,25 +14,25 @@ function SuccessContent() {
     const { language } = useLanguage()
 
     return (
-        <div className="bg-white/10 backdrop-blur-lg rounded-3xl p-12 shadow-2xl border border-white/20 text-center">
+        <div className="bg-white rounded-3xl p-12 shadow-2xl border border-[#e8e8e4] text-center">
             <motion.div
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 transition={{ delay: 0.2, type: 'spring' }}
-                className="w-24 h-24 mx-auto mb-8 rounded-full bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center shadow-xl"
+                className="w-24 h-24 mx-auto mb-8 rounded-full bg-green-100 flex items-center justify-center shadow-xl"
             >
-                <CheckCircle className="text-white" size={48} />
+                <CheckCircle className="text-green-600" size={48} />
             </motion.div>
 
-            <h1 className="text-4xl font-bold text-white mb-4">{t('payment.successTitle', language) || 'Payment Successful!'}</h1>
-            <p className="text-white/70 text-lg mb-8">
+            <h1 className="text-4xl font-bold text-[#0f0f0e] mb-4">{t('payment.successTitle', language) || 'Payment Successful!'}</h1>
+            <p className="text-[#6b6b68] text-lg mb-8">
                 {t('payment.successDesc', language) || 'Thank you for your purchase! Your package has been activated.'}
             </p>
 
             {packageId && (
-                <div className="bg-white/5 rounded-xl p-6 mb-8 border border-white/10">
-                    <div className="flex items-center justify-center gap-3 text-white/80">
-                        <Package size={20} />
+                <div className="bg-[#f4f4f2] rounded-xl p-6 mb-8 border border-[#e8e8e4]">
+                    <div className="flex items-center justify-center gap-3 text-[#0f0f0e]">
+                        <Package size={20} className="text-[#0050e6]" />
                         <span className="font-semibold">{t('payment.package', language) || 'Package'}: {packageId}</span>
                     </div>
                 </div>
@@ -41,19 +41,19 @@ function SuccessContent() {
             <div className="space-y-4">
                 <Link
                     href="/dashboard/listings?action=new-listing"
-                    className="block w-full py-4 px-6 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold hover:from-emerald-400 hover:to-teal-500 transition-all shadow-lg uppercase tracking-wider"
+                    className="block w-full py-4 px-6 rounded-xl bg-[#0050e6] text-white font-bold hover:bg-[#003eb3] transition-all shadow-lg uppercase tracking-wider text-sm"
                 >
                     {t('payment.insertAd', language) || 'INSEREAZA ACUM SAU POSTEAZA UN ANUNT'}
                 </Link>
                 <Link
                     href="/dashboard"
-                    className="block w-full py-4 px-6 rounded-xl bg-gradient-to-r from-[#4a5fd9] to-[#7c3aed] text-white font-bold hover:from-[#5a6fe9] hover:to-[#8c4afd] transition-all shadow-lg"
+                    className="block w-full py-4 px-6 rounded-xl bg-[#1a1a1a] text-white font-bold hover:bg-[#000000] transition-all shadow-lg text-sm"
                 >
                     {t('payment.goToDashboard', language) || 'Go to Dashboard'}
                 </Link>
                 <Link
                     href="/"
-                    className="block w-full py-4 px-6 rounded-xl bg-white/10 text-white font-semibold hover:bg-white/20 transition-all border border-white/20"
+                    className="block w-full py-4 px-6 rounded-xl bg-white text-[#6b6b68] font-semibold hover:bg-[#fafaf8] transition-all border border-[#e8e8e4] text-sm"
                 >
                     {t('payment.goToHome', language) || 'Go to Homepage'}
                 </Link>
@@ -64,7 +64,7 @@ function SuccessContent() {
 
 export default function PaymentSuccessPage() {
     return (
-        <div className="min-h-screen flex items-center justify-center px-4 py-20 bg-[#1a1442]">
+        <div className="min-h-screen flex items-center justify-center px-4 py-20 bg-[#fafaf8]">
             <motion.div
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
