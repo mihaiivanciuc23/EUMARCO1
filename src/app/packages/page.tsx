@@ -115,7 +115,9 @@ export default function PackagesPage() {
             })
             const data = await response.json()
             if (data.checkoutUrl) window.location.href = data.checkoutUrl
-            else if (data.success && !data.checkoutUrl) { alert(t('packagesPage.packageActivated', language)); window.location.href = '/dashboard' }
+            else if (data.success && !data.checkoutUrl) {
+                window.location.href = `/payment/success?packageId=${pkg.id}`
+            }
         } catch { setLoadingPackage(null) }
     }
 
