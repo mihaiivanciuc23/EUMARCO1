@@ -297,7 +297,9 @@ function MessagesContent() {
                                                         ? 'bg-[#1a1a1a] text-white border-[#1a1a1a] shadow-[0_12px_32px_rgba(0,0,0,0.1)]'
                                                         : 'bg-white text-[#0f0f0e] border-[#e8e8e4] shadow-[0_4px_12px_rgba(0,0,0,0.02)]'
                                                     }`}>
-                                                    <p>{msg.content}</p>
+                                                    <p className={isMe ? 'text-[#ffffff] !important' : 'text-[#0f0f0e]'} style={{ color: isMe ? '#ffffff' : '#0f0f0e' }}>
+                                                        {msg.content}
+                                                    </p>
                                                 </div>
                                                 <div className={`text-[10px] font-bold uppercase tracking-widest px-1 ${isMe ? 'text-right text-[#6b6b68]' : 'text-[#6b6b68]'}`}>
                                                     {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
