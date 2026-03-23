@@ -76,19 +76,19 @@ export default function RegisterPage() {
                     animate={{ opacity: 1, scale: 1 }}
                     className="w-full max-w-md"
                 >
-                    <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-8 shadow-2xl border border-white/20 text-center">
-                        <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
-                            <svg className="w-8 h-8 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <div className="bg-white rounded-2xl p-8 shadow-2xl border border-[#e8e8e4] text-center">
+                        <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
                             </svg>
                         </div>
-                        <h2 className="text-3xl font-bold mb-4 text-white">
+                        <h2 className="text-3xl font-bold mb-4 text-[#0f0f0e]">
                             {t('auth.checkEmail', language)}
                         </h2>
-                        <p className="text-white/70 mb-8">
+                        <p className="text-[#6b6b68] mb-8">
                             {t('auth.checkEmailDesc', language)}
                         </p>
-                        <Link href="/login" className="w-full inline-block py-3 px-6 rounded-lg bg-gradient-to-r from-[#4a5fd9] to-[#7c3aed] hover:from-[#5a6fe9] hover:to-[#8c4afd] font-semibold transition-all shadow-lg text-white">
+                        <Link href="/login" className="w-full inline-block py-3 px-6 rounded-lg bg-[#1a1a1a] hover:bg-[#0050e6] font-semibold transition-all shadow-lg text-white">
                             {t('auth.login', language)}
                         </Link>
                     </div>
@@ -104,9 +104,9 @@ export default function RegisterPage() {
                 animate={{ opacity: 1, y: 0 }}
                 className="w-full max-w-md"
             >
-                <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-8 shadow-2xl border border-white/20">
-                    <h1 className="text-3xl font-bold mb-2 text-center">{t('auth.register', language)}</h1>
-                    <p className="text-white/70 text-center mb-8">{t('auth.registerSubtitle', language)}</p>
+                <div className="bg-white rounded-2xl p-8 shadow-2xl border border-[#e8e8e4]">
+                    <h1 className="text-3xl font-bold mb-2 text-center text-[#0f0f0e]">{t('auth.register', language)}</h1>
+                    <p className="text-[#6b6b68] text-center mb-8">{t('auth.registerSubtitle', language)}</p>
 
                     <form onSubmit={handleSubmit} className="space-y-6">
                         {error && (
@@ -233,9 +233,9 @@ export default function RegisterPage() {
                         </button>
                     </form>
 
-                    <p className="mt-6 text-center text-white/70 text-sm">
+                    <p className="mt-6 text-center text-[#6b6b68] text-sm">
                         {t('auth.alreadyHaveAccount', language)}{' '}
-                        <Link href="/login" className="text-[#4a5fd9] hover:text-[#5a6fe9] font-semibold">
+                        <Link href="/login" className="text-[#0050e6] hover:underline font-semibold">
                             {t('auth.login', language)}
                         </Link>
                     </p>
