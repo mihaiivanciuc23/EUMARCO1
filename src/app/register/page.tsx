@@ -110,7 +110,7 @@ export default function RegisterPage() {
 
                     <form onSubmit={handleSubmit} className="space-y-6">
                         {error && (
-                            <div className="bg-red-500/20 border border-red-500/50 rounded-lg p-3 text-sm text-red-200">
+                            <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-900 font-semibold mb-6">
                                 {error}
                             </div>
                         )}

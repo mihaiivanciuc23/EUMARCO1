@@ -82,25 +82,25 @@ export default function LoginPage() {
     }
 
     return (
-        <div className="min-h-screen flex items-center justify-center px-4 py-20">
+        <div className="min-h-screen flex items-center justify-center px-4 py-20 bg-[#fafaf8]">
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="w-full max-w-md"
             >
-                <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-8 shadow-2xl border border-white/20">
-                    <h1 className="text-3xl font-bold mb-2 text-center">{t('auth.welcomeBack', language)}</h1>
-                    <p className="text-white/70 text-center mb-8">{t('auth.signInSubtitle', language)}</p>
+                <div className="bg-white rounded-2xl p-8 shadow-2xl border border-[#e8e8e4]">
+                    <h1 className="text-3xl font-bold mb-2 text-center text-[#0f0f0e]">{t('auth.welcomeBack', language)}</h1>
+                    <p className="text-[#6b6b68] text-center mb-8">{t('auth.signInSubtitle', language)}</p>
 
                     <form onSubmit={handleSubmit} className="space-y-6">
                         {error && (
-                            <div className="bg-red-500/20 border border-red-500/50 rounded-lg p-3 text-sm text-red-200">
+                            <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-900 font-semibold mb-6">
                                 {error}
                             </div>
                         )}
 
                         <div>
-                            <label htmlFor="email" className="block text-sm font-medium mb-2">
+                            <label htmlFor="email" className="block text-sm font-medium mb-2 text-[#0f0f0e]">
                                 {t('auth.email', language)}
                             </label>
                             <input
@@ -109,13 +109,13 @@ export default function LoginPage() {
                                 required
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                className="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 focus:border-[#4a5fd9] focus:ring-2 focus:ring-[#4a5fd9]/50 outline-none transition-all"
+                                className="w-full px-4 py-3 rounded-lg bg-[#f4f4f2] border border-[#e8e8e4] focus:border-[#0050e6] focus:ring-2 focus:ring-[#0050e6]/20 outline-none transition-all text-[#0f0f0e]"
                                 placeholder={t('auth.emailPlaceholder', language)}
                             />
                         </div>
 
                         <div>
-                            <label htmlFor="password" className="block text-sm font-medium mb-2">
+                            <label htmlFor="password" className="block text-sm font-medium mb-2 text-[#0f0f0e]">
                                 {t('auth.password', language)}
                             </label>
                             <div className="relative">
@@ -125,13 +125,13 @@ export default function LoginPage() {
                                     required
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
-                                    className="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 focus:border-[#4a5fd9] focus:ring-2 focus:ring-[#4a5fd9]/50 outline-none transition-all pr-12"
+                                    className="w-full px-4 py-3 rounded-lg bg-[#f4f4f2] border border-[#e8e8e4] focus:border-[#0050e6] focus:ring-2 focus:ring-[#0050e6]/20 outline-none transition-all pr-12 text-[#0f0f0e]"
                                     placeholder={t('auth.passwordPlaceholder', language)}
                                 />
                                 <button
                                     type="button"
                                     onClick={() => setShowPassword(!showPassword)}
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-white/50 hover:text-white transition-colors focus:outline-none"
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6b6b68] hover:text-[#0f0f0e] transition-colors focus:outline-none"
                                 >
                                     {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                                 </button>
@@ -141,15 +141,15 @@ export default function LoginPage() {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="w-full py-3 px-6 rounded-lg bg-gradient-to-r from-[#4a5fd9] to-[#7c3aed] hover:from-[#5a6fe9] hover:to-[#8c4afd] disabled:opacity-50 disabled:cursor-not-allowed font-semibold transition-all shadow-lg hover:shadow-xl"
+                            className="w-full py-3 px-6 rounded-lg bg-[#1a1a1a] hover:bg-black text-white disabled:opacity-50 disabled:cursor-not-allowed font-semibold transition-all shadow-lg hover:shadow-xl uppercase tracking-wider text-sm"
                         >
                             {loading ? t('auth.signingIn', language) : t('auth.login', language)}
                         </button>
                     </form>
 
-                    <p className="mt-6 text-center text-white/70 text-sm">
+                    <p className="mt-6 text-center text-[#6b6b68] text-sm">
                         {t('auth.noAccount', language)}{' '}
-                        <Link href="/register" className="text-[#4a5fd9] hover:text-[#5a6fe9] font-semibold">
+                        <Link href="/register" className="text-[#0050e6] hover:underline font-semibold">
                             {t('auth.signUp', language)}
                         </Link>
                     </p>
