@@ -134,7 +134,7 @@ export default function Navbar() {
                                     <button
                                         key={idx}
                                         onClick={link.action}
-                                        className="relative text-[12px] font-bold uppercase tracking-[0.08em] py-2 group"
+                                        className="relative text-[12px] font-bold uppercase tracking-[0.08em] py-2 group whitespace-nowrap"
                                         style={{ color: '#0f0f0e', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
                                         onMouseEnter={e => (e.currentTarget.style.color = '#0050e6')}
                                         onMouseLeave={e => (e.currentTarget.style.color = '#0f0f0e')}
@@ -162,7 +162,7 @@ export default function Navbar() {
                                 <Link
                                     key={link.href}
                                     href={link.href!}
-                                    className="relative text-[12px] font-bold uppercase tracking-[0.08em] py-2 group"
+                                    className="relative text-[12px] font-bold uppercase tracking-[0.08em] py-2 group whitespace-nowrap"
                                     style={{ color: isActive ? '#0050e6' : '#0f0f0e' }}
                                     onMouseEnter={e => (e.currentTarget.style.color = '#0050e6')}
                                     onMouseLeave={e => (e.currentTarget.style.color = isActive ? '#0050e6' : '#0f0f0e')}
