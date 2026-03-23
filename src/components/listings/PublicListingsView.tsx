@@ -60,8 +60,8 @@ export default function PublicListingsView({ listings }: PublicListingsViewProps
                 .from('subscriptions').select('package_id')
                 .eq('user_id', user.id).eq('status', 'active')
                 .gt('end_date', new Date().toISOString())
-            // Grant access to ANY paying subscriber (buyer, seller, franchise, etc.)
-            if (data && data.length > 0) setHasBuyerRole(true)
+            // Grant access to ANY paying subscriber (buyer, seller, franchise, etc.) OR the admin email
+            if ((data && data.length > 0) || user.email === 'office@eumarco.com') setHasBuyerRole(true)
             setCheckingRole(false)
         }
         checkRole()
@@ -112,175 +112,90 @@ export default function PublicListingsView({ listings }: PublicListingsViewProps
 
     return (
         <>
-            {/* ── Table ── */}
-            <div
-                style={{
-                    backgroundColor: '#ffffff',
-                    border: '1px solid #e8e8e4',
-                    borderRadius: '6px',
-                    overflow: 'hidden',
-                }}
-            >
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse">
-                        <thead>
-                            <tr style={{ borderBottom: '1px solid #e8e8e4', backgroundColor: '#fafaf8' }}>
-                                {[t('listings.listing', language), t('listings.details', language), t('listings.price', language), t('listings.action', language)].map((h, i) => (
-                                    <th
-                                        key={i}
-                                        className={`px-6 py-4 ${i >= 2 ? 'text-right' : ''} ${i === 1 ? 'hidden md:table-cell' : ''}`}
-                                        style={{
-                                            fontSize: '0.6875rem',
-                                            fontWeight: 700,
-                                            textTransform: 'uppercase',
-                                            letterSpacing: '0.1em',
-                                            color: '#6b6b68',
-                                        }}
-                                    >
-                                        {h}
-                                    </th>
-                                ))}
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {listings.map((listing, index) => {
-                                const image = (listing as any).image || getListingImage(index)
-                                const title = typeof listing.title === 'string' ? listing.title : (listing.title?.[language] || listing.title?.['en'] || 'Untitled')
-                                const description = typeof listing.description === 'string' ? listing.description : (listing.description?.[language] || listing.description?.['en'] || '')
-                                const locationRaw = typeof listing.location === 'string' ? listing.location : (listing.location?.[language] || listing.location?.['en'] || '')
-                                const industryRaw = typeof listing.industry === 'string' ? listing.industry : (listing.industry?.[language] || listing.industry?.['en'] || '')
+            {/* ── Grid Layout ── */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+                {listings.map((listing, index) => {
+                    const image = (listing as any).image || getListingImage(index)
+                    const title = typeof listing.title === 'string' ? listing.title : (listing.title?.[language] || listing.title?.['en'] || 'Untitled')
+                    const description = typeof listing.description === 'string' ? listing.description : (listing.description?.[language] || listing.description?.['en'] || '')
+                    const locationRaw = typeof listing.location === 'string' ? listing.location : (listing.location?.[language] || listing.location?.['en'] || '')
+                    const industryRaw = typeof listing.industry === 'string' ? listing.industry : (listing.industry?.[language] || listing.industry?.['en'] || '')
 
-                                // Try to translate if they are keys
-                                const industry = t(`industries.${industryRaw}`, language) !== `industries.${industryRaw}`
-                                    ? t(`industries.${industryRaw}`, language)
-                                    : industryRaw
+                    // Try to translate if they are keys
+                    const industry = t(`industries.${industryRaw}`, language) !== `industries.${industryRaw}`
+                        ? t(`industries.${industryRaw}`, language)
+                        : industryRaw
 
-                                const location = t(`countriesList.${locationRaw.toLowerCase()}`, language) !== `countriesList.${locationRaw.toLowerCase()}`
-                                    ? t(`countriesList.${locationRaw.toLowerCase()}`, language)
-                                    : locationRaw
+                    const location = t(`countriesList.${locationRaw.toLowerCase()}`, language) !== `countriesList.${locationRaw.toLowerCase()}`
+                        ? t(`countriesList.${locationRaw.toLowerCase()}`, language)
+                        : locationRaw
 
-                                return (
-                                    <motion.tr
-                                        key={listing.id}
-                                        initial={{ opacity: 0 }}
-                                        animate={{ opacity: 1 }}
-                                        transition={{ delay: index * 0.04 }}
-                                        className="group"
-                                        style={{
-                                            borderBottom: '1px solid #f4f4f2',
-                                            transition: 'background-color 200ms',
-                                        }}
-                                        onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#fafaf8')}
-                                        onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}
-                                    >
-                                        {/* Listing title + image */}
-                                        <td className="px-4 sm:px-6 py-4">
-                                            <div className="flex items-center gap-4">
-                                                <div
-                                                    className="flex-shrink-0 overflow-hidden"
-                                                    style={{
-                                                        width: 48, height: 48,
-                                                        border: '1px solid #e8e8e4',
-                                                        borderRadius: '4px',
-                                                        position: 'relative',
-                                                        backgroundColor: '#f4f4f2',
-                                                    }}
-                                                >
-                                                    {image ? (
-                                                        <Image src={image} alt={title} fill className="object-cover" sizes="48px" />
-                                                    ) : (
-                                                        <div className="w-full h-full flex items-center justify-center" style={{ fontSize: 9, color: '#6b6b68', fontWeight: 700 }}>IMG</div>
-                                                    )}
-                                                </div>
-                                                <div>
-                                                    <div className="flex items-center gap-2 mb-1">
-                                                        <h4
-                                                            className="group-hover:text-[#0050e6] transition-colors duration-200 line-clamp-1"
-                                                            style={{ fontWeight: 600, fontSize: '0.9375rem', color: '#0f0f0e', letterSpacing: '-0.01em' }}
-                                                        >
-                                                            {title}
-                                                        </h4>
-                                                        {listing.is_verified && (
-                                                            <span className="label-accent hidden sm:inline-flex items-center gap-1" style={{ padding: '1px 6px', fontSize: '9px' }}>
-                                                                <Check size={8} strokeWidth={3} /> {t('listings.verified', language)}
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                    <div className="flex flex-wrap items-center gap-2">
-                                                        {location && (
-                                                            <span
-                                                                className="flex items-center gap-1"
-                                                                style={{ fontSize: '0.6875rem', fontWeight: 500, color: '#6b6b68' }}
-                                                            >
-                                                                <MapPin size={10} /> {location}
-                                                            </span>
-                                                        )}
-                                                        {industry && (
-                                                            <span
-                                                                className="flex items-center gap-1"
-                                                                style={{ fontSize: '0.6875rem', fontWeight: 500, color: '#6b6b68' }}
-                                                            >
-                                                                <Briefcase size={10} /> {industry}
-                                                            </span>
-                                                        )}
-                                                        <span
-                                                            className="hidden sm:flex items-center gap-1"
-                                                            style={{ fontSize: '0.6875rem', color: '#6b6b68' }}
-                                                        >
-                                                            <Eye size={10} /> {listing.views || 0} {t('listings.views', language)}
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </td>
-
-                                        {/* Description */}
-                                        <td className="px-6 py-4 hidden md:table-cell">
-                                            <p className="line-clamp-2" style={{ fontSize: '0.8125rem', color: '#6b6b68', lineHeight: 1.6, maxWidth: '36ch' }}>
-                                                {description}
-                                            </p>
-                                        </td>
-
-                                        {/* Price */}
-                                        <td className="px-4 sm:px-6 py-4 text-right whitespace-nowrap">
-                                            <span className="mono font-semibold" style={{ fontSize: '0.9375rem', color: '#0f0f0e' }}>
-                                                {listing.price ? t(`priceRanges.${listing.price}`, language) : ''}
-                                            </span>
-                                        </td>
-
-                                        {/* CTA */}
-                                        <td className="px-4 sm:px-6 py-4 text-right">
-                                            {user ? (
-                                                <button
-                                                    onClick={() => handleViewDetails(listing)}
-                                                    className="group/btn inline-flex items-center gap-1.5 transition-colors"
-                                                    style={{
-                                                        fontSize: '0.75rem',
-                                                        fontWeight: 600,
-                                                        color: '#0050e6',
-                                                        textTransform: 'uppercase',
-                                                        letterSpacing: '0.08em',
-                                                    }}
-                                                >
-                                                    {t('listings.viewDetails', language)}
-                                                    <ArrowRight size={12} className="group-hover/btn:translate-x-1 transition-transform duration-200" />
-                                                </button>
-                                            ) : (
-                                                <Link
-                                                    href="/register"
-                                                    className="inline-flex items-center gap-1.5 whitespace-nowrap btn btn-primary h-8 text-[11px] px-4"
-                                                    style={{ fontSize: '11px', letterSpacing: '0.06em', textTransform: 'uppercase' }}
-                                                >
-                                                    {t('listings.signUpToView', language)}
-                                                </Link>
-                                            )}
-                                        </td>
-                                    </motion.tr>
-                                )
-                            })}
-                        </tbody>
-                    </table>
-                </div>
+                    return (
+                        <motion.div
+                            key={listing.id}
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: index * 0.04 }}
+                            className="group flex flex-col bg-white overflow-hidden rounded-xl border border-[#e8e8e4] hover:shadow-[0_12px_40px_rgba(0,0,0,0.06)] hover:border-[#1a1a1a] transition-all duration-300 relative"
+                            style={{ cursor: user ? 'pointer' : 'default' }}
+                            onClick={() => { if(user) handleViewDetails(listing) }}
+                        >
+                            {/* Card Image */}
+                            <div className="relative w-full aspect-[4/3] bg-[#f4f4f2] overflow-hidden">
+                                {image ? (
+                                    <Image src={image} alt={title} fill className="object-cover group-hover:scale-105 transition-transform duration-500" sizes="(max-width: 768px) 100vw, 20vw" />
+                                ) : (
+                                    <div className="w-full h-full flex items-center justify-center text-[10px] font-bold text-[#6b6b68]">IMG</div>
+                                )}
+                                {/* Badges */}
+                                <div className="absolute top-3 left-3 flex flex-col gap-1.5">
+                                    {listing.is_verified && (
+                                        <div className="bg-white/95 backdrop-blur-sm text-[#0050e6] font-bold text-[9px] uppercase tracking-widest px-2 py-1 rounded-sm shadow-sm flex items-center gap-1">
+                                            <Check size={10} strokeWidth={3} /> {t('listings.verified', language)}
+                                        </div>
+                                    )}
+                                </div>
+                                
+                                <div className="absolute bottom-3 right-3 bg-black/50 backdrop-blur-md rounded-md px-2 py-1 text-[9px] font-bold text-white flex items-center gap-1 shadow-sm">
+                                    <Eye size={10} /> {listing.views || 0}
+                                </div>
+                            </div>
+                            
+                            {/* Card Body */}
+                            <div className="p-5 flex flex-col flex-1">
+                                <h4 className="font-bold text-[#0f0f0e] text-[15px] leading-tight mb-3 line-clamp-2 group-hover:text-[#0050e6] transition-colors">{title}</h4>
+                                
+                                <div className="space-y-1.5 mb-4 mt-auto">
+                                    {location && (
+                                        <div className="flex items-center gap-2 text-[#6b6b68] text-[11px] font-medium">
+                                            <MapPin size={12} /> <span className="truncate">{location}</span>
+                                        </div>
+                                    )}
+                                    {industry && (
+                                        <div className="flex items-center gap-2 text-[#6b6b68] text-[11px] font-medium">
+                                            <Briefcase size={12} /> <span className="truncate">{industry}</span>
+                                        </div>
+                                    )}
+                                </div>
+                                
+                                <div className="pt-4 mt-auto border-t border-[#f4f4f2] flex items-center justify-between">
+                                    <div className="mono font-bold text-[#0f0f0e] text-[14px]">
+                                        {listing.price ? t(`priceRanges.${listing.price}`, language) : ''}
+                                    </div>
+                                    {user ? (
+                                        <div className="text-[10px] font-bold uppercase tracking-widest text-[#0050e6] flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                                            {t('listings.viewDetails', language)} <ArrowRight size={10} />
+                                        </div>
+                                    ) : (
+                                        <Link href="/register" onClick={(e) => e.stopPropagation()} className="text-[9px] font-bold uppercase tracking-widest text-white bg-[#1a1a1a] px-3 py-1.5 rounded-sm hover:bg-[#0050e6] transition-colors">
+                                            {t('listings.signUpToView', language)}
+                                        </Link>
+                                    )}
+                                </div>
+                            </div>
+                        </motion.div>
+                    )
+                })}
             </div>
 
             {/* ── Detail Modal ── */}

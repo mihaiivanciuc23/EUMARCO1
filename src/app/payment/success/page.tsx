@@ -40,7 +40,7 @@ function SuccessContent() {
 
             <div className="space-y-4">
                 <Link
-                    href="/dashboard?action=new-listing"
+                    href="/dashboard/listings?action=new-listing"
                     className="block w-full py-4 px-6 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold hover:from-emerald-400 hover:to-teal-500 transition-all shadow-lg uppercase tracking-wider"
                 >
                     {t('payment.insertAd', language) || 'INSEREAZA ACUM SAU POSTEAZA UN ANUNT'}

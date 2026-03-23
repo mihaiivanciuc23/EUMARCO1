@@ -11,6 +11,7 @@ import { useLanguage } from '../LanguageProvider'
 import { useAdmin } from '@/hooks/useAdmin'
 import { t, languages, Language } from '@/lib/translations'
 import PrivacyPolicyModal from '../ui/PrivacyPolicyModal'
+import { createClient } from '@/utils/supabase/client'
 
 export default function Navbar() {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
@@ -22,6 +23,9 @@ export default function Navbar() {
     const { language, setLanguage } = useLanguage()
     const { isAdmin } = useAdmin()
     const pathname = usePathname()
+    const supabase = createClient()
+    const [hoveredLang, setHoveredLang] = useState<string | null>(null)
+    const [hasUnread, setHasUnread] = useState(false)
 
     // Scroll-triggered navbar — becomes solid on scroll
     useEffect(() => {
@@ -29,6 +33,66 @@ export default function Navbar() {
         window.addEventListener('scroll', onScroll, { passive: true })
         return () => window.removeEventListener('scroll', onScroll)
     }, [])
+
+    // Fetch unread messages
+    useEffect(() => {
+        if (!user) {
+            setHasUnread(false)
+            return
+        }
+
+        const checkUnread = async () => {
+            try {
+                // Find conversations where user is buyer or seller
+                const { data: convs } = await supabase
+                    .from('conversations')
+                    .select('id')
+                    .or(`buyer_id.eq.${user.id},seller_id.eq.${user.id}`)
+
+                if (!convs || convs.length === 0) return
+
+                const convIds = convs.map(c => c.id)
+
+                // Check for unread messages not sent by the user in those conversations
+                const { count, error } = await supabase
+                    .from('messages')
+                    .select('*', { count: 'exact', head: true })
+                    .in('conversation_id', convIds)
+                    .neq('sender_id', user.id)
+                    .eq('is_read', false)
+
+                if (!error && count && count > 0) {
+                    setHasUnread(true)
+                } else {
+                    setHasUnread(false)
+                }
+            } catch (err) {
+                console.error("Error fetching unread messages:", err)
+            }
+        }
+
+        checkUnread()
+
+        // Listen for new messages
+        const channel = supabase
+            .channel('navbar_messages')
+            .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (payload) => {
+                const msg = payload.new
+                if (msg.sender_id !== user.id && msg.is_read === false) {
+                    // Could optionally check if conversation belongs to user,
+                    // but usually RLS secures it or the sender_id check is a good hint.
+                    setHasUnread(true)
+                }
+            })
+            .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages' }, (payload) => {
+                checkUnread() // Recheck when messages are read
+            })
+            .subscribe()
+
+        return () => {
+            supabase.removeChannel(channel)
+        }
+    }, [user])
 
     const navLinks = [
         { name: t('nav.review', language), href: '/review' },
@@ -181,17 +245,21 @@ export default function Navbar() {
                             <div className="flex items-center gap-3">
                                 <Link
                                     href="/messages"
-                                    className="p-2 rounded-md relative"
+                                    className="p-2 rounded-md relative flex items-center justify-center"
                                     style={{ color: '#6b6b68' }}
                                     onMouseEnter={e => (e.currentTarget.style.color = '#0050e6')}
                                     onMouseLeave={e => (e.currentTarget.style.color = '#6b6b68')}
                                     title={t('nav.messages', language)}
                                 >
                                     <MessageSquare size={18} />
-                                    <span
-                                        className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full"
-                                        style={{ backgroundColor: '#0050e6' }}
-                                    />
+                                    {hasUnread && (
+                                        <span
+                                            className="absolute top-1 right-1 w-3.5 h-3.5 rounded-full flex items-center justify-center font-bold"
+                                            style={{ backgroundColor: '#0050e6', color: '#ffffff', fontSize: '10px', lineHeight: 1 }}
+                                        >
+                                            !
+                                        </span>
+                                    )}
                                 </Link>
 
                                 <Link

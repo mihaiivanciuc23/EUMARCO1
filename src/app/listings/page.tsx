@@ -196,32 +196,33 @@ export default function ListingsPage() {
                         </p>
                     </div>
 
-                    {/* Tabs — flat, horizontal, no rounded-full */}
+                    {/* Tabs — flat, horizontal, high contrast for active */}
                     <div
-                        className="flex flex-wrap gap-1 mb-8 p-1"
+                        className="flex flex-wrap gap-1 mb-8 p-1.5"
                         style={{
-                            backgroundColor: '#f4f4f2',
-                            border: '1px solid #e8e8e4',
-                            borderRadius: '6px',
+                            backgroundColor: '#f8f8f6',
+                            border: '1px solid #e0e0db',
+                            borderRadius: '8px',
                             display: 'inline-flex',
+                            boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.02)',
                         }}
                     >
                         {tabs.map((tab) => (
                             <button
                                 key={tab.id}
                                 onClick={() => setActiveTab(tab.id as any)}
-                                className="transition-all"
+                                className="transition-all hover:text-[#0f0f0e]"
                                 style={{
-                                    padding: '0.5rem 1.25rem',
+                                    padding: '0.6rem 1.5rem',
                                     fontSize: '0.75rem',
-                                    fontWeight: 600,
+                                    fontWeight: 700,
                                     textTransform: 'uppercase',
                                     letterSpacing: '0.08em',
-                                    borderRadius: '4px',
-                                    color: activeTab === tab.id ? '#0f0f0e' : '#6b6b68',
-                                    backgroundColor: activeTab === tab.id ? '#ffffff' : 'transparent',
-                                    boxShadow: activeTab === tab.id ? '0 1px 4px rgba(0,0,0,0.08)' : 'none',
-                                    border: activeTab === tab.id ? '1px solid #e8e8e4' : '1px solid transparent',
+                                    borderRadius: '6px',
+                                    color: activeTab === tab.id ? '#ffffff' : '#6b6b68',
+                                    backgroundColor: activeTab === tab.id ? '#1a1a1a' : 'transparent',
+                                    boxShadow: activeTab === tab.id ? '0 4px 12px rgba(0,0,0,0.1)' : 'none',
+                                    border: activeTab === tab.id ? '1px solid #1a1a1a' : '1px solid transparent',
                                     transition: 'all 200ms ease-out',
                                 }}
                             >

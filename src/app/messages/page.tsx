@@ -103,8 +103,26 @@ function MessagesContent() {
             .eq('conversation_id', convId)
             .order('created_at', { ascending: true })
 
-        if (error) console.error('Error fetching messages:', error)
-        else setMessages(data)
+        if (error) {
+            console.error('Error fetching messages:', error)
+        } else {
+            setMessages(data)
+
+            // Mark unread messages as read
+            if (user) {
+                const unreadMessages = data.filter(m => m.sender_id !== user.id && !m.is_read)
+                if (unreadMessages.length > 0) {
+                    const unreadIds = unreadMessages.map(m => m.id)
+                    supabase
+                        .from('messages')
+                        .update({ is_read: true })
+                        .in('id', unreadIds)
+                        .then(({ error: updateError }) => {
+                            if (updateError) console.error('Error marking messages as read:', updateError)
+                        })
+                }
+            }
+        }
     }
 
     const subscribeToMessages = (convId: string) => {
