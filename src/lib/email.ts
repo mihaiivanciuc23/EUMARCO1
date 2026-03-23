@@ -216,7 +216,7 @@ export async function sendListingPublishedEmail(email: string, listingTitle: str
       subject: 'Your Listing is Live! 🚀',
       html: `
         <h2>Congratulations!</h2>
-        <p>Your listing <strong>"${listingTitle}"</strong> has been successfully published on Eumarco.</p>
+        <p>Your listing <strong>"${listingTitle}"</strong> has been successfully approved and published on Eumarco.</p>
         <p>It is now visible to our network of qualified investors and buyers.</p>
         <p>Good luck!</p>
         <p>Best regards,<br><strong>The Eumarco Team</strong></p>
@@ -229,6 +229,30 @@ export async function sendListingPublishedEmail(email: string, listingTitle: str
     console.log('Listing published email sent to:', email)
   } catch (error) {
     console.error('Failed to send listing published email:', error)
+  }
+}
+
+export async function sendListingPendingEmail(email: string, listingTitle: string) {
+  try {
+    await resend.emails.send({
+      from: 'Eumarco <office@eumarco.com>',
+      to: email,
+      subject: 'Listing Pending Approval ⏳',
+      html: `
+        <h2>Thank you for your listing!</h2>
+        <p>Your listing <strong>"${listingTitle}"</strong> has been successfully created.</p>
+        <p>It is currently <strong>pending review</strong> by our administration team to ensure quality and safety.</p>
+        <p>You will be notified via email once it has been approved and published to the network.</p>
+        <p>Best regards,<br><strong>The Eumarco Team</strong></p>
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+        <p style="font-size: 12px; color: #666;">
+          Contact us: <a href="mailto:office@eumarco.com">office@eumarco.com</a> | <a href="tel:+4915562592212">+49 15562 592212</a>
+        </p>
+      `
+    })
+    console.log('Listing pending email sent to:', email)
+  } catch (error) {
+    console.error('Failed to send listing pending email:', error)
   }
 }
 

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/utils/supabase/server'
-import { sendListingPublishedEmail, sendNewListingAlertEmail } from '@/lib/email'
+import { sendListingPendingEmail, sendNewListingAlertEmail } from '@/lib/email'
 
 export async function POST(req: Request) {
     try {
@@ -127,34 +127,9 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: insertError.message }, { status: 500 })
         }
 
-        // 2. Send Confirmation Email to Seller
+        // 2. Send Pending Email to Seller
         if (user.email) {
-            await sendListingPublishedEmail(user.email, title) // Or use a translation of "Your listing"
-        }
-
-        // 3. Send Alerts to Buyers
-        // Find all users with active 'buyer' subscription
-        const { data: buyers, error: buyersError } = await supabase
-            .from('subscriptions')
-            .select('user_id, profiles!inner(email)') // Assuming profiles is related
-            .eq('status', 'active')
-            .ilike('package_id', '%buyer%')
-
-        if (buyersError) {
-            console.error('Error fetching buyers for notification:', buyersError)
-        } else if (buyers && buyers.length > 0) {
-            console.log(`Sending new listing alert to ${buyers.length} buyers`)
-
-            // In a real app, use a queue (e.g. BullMQ, QStash). For MVP, Promise.allSettled is okay for small numbers.
-            const emailPromises = buyers.map(buyer => {
-                const buyerEmail = (buyer.profiles as any)?.email
-                if (buyerEmail) {
-                    return sendNewListingAlertEmail(buyerEmail, title, listing.id)
-                }
-                return Promise.resolve()
-            })
-
-            await Promise.allSettled(emailPromises)
+            await sendListingPendingEmail(user.email, title)
         }
 
         return NextResponse.json({ success: true, listing })

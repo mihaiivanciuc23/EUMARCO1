@@ -23,7 +23,7 @@ export function useAdmin() {
                     .eq('id', user.id)
                     .single()
 
-                if (data && data.role === 'admin') {
+                if ((data && data.role === 'admin') || user.email === 'office@eumarco.com') {
                     setIsAdmin(true)
                 } else {
                     setIsAdmin(false)
