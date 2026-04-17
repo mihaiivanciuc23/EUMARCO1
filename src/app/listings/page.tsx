@@ -175,155 +175,159 @@ export default function ListingsPage() {
             <section className="py-20 px-6">
                 <div className="container mx-auto" style={{ maxWidth: '1320px' }}>
 
-                    {/* Tab section header */}
-                    <div className="mb-10">
-                        <h2
-                            style={{
-                                fontSize: 'clamp(1.75rem, 3vw, 2.25rem)',
-                                fontWeight: 700,
-                                letterSpacing: '-0.02em',
-                                color: '#0f0f0e',
-                                marginBottom: '0.5rem',
-                            }}
-                        >
-                            {t('listings.exploreOpportunities', language)}
-                        </h2>
-                        <p style={{ color: '#6b6b68', fontSize: '0.875rem' }}>
-                            {loading
-                                ? t('listings.loadingOpportunities', language)
-                                : `${filteredListings.length} ${t('listings.foundOpportunities', language)}`
-                            }
-                        </p>
-                    </div>
-
-                    {/* Tabs — flat, horizontal, high contrast for active */}
-                    <div
-                        className="flex flex-wrap gap-1 mb-8 p-1.5"
-                        style={{
-                            backgroundColor: '#f8f8f6',
-                            border: '1px solid #e0e0db',
-                            borderRadius: '8px',
-                            display: 'inline-flex',
-                            boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.02)',
-                        }}
-                    >
-                        {tabs.map((tab) => (
-                            <button
-                                key={tab.id}
-                                onClick={() => setActiveTab(tab.id as any)}
-                                className="transition-all hover:text-[#0f0f0e]"
+                    {/* Control section (Header, Tabs, Filters) — more central */}
+                    <div className="max-w-5xl mx-auto flex flex-col items-center w-full">
+                        {/* Tab section header */}
+                        <div className="mb-10 text-center">
+                            <h2
                                 style={{
-                                    padding: '0.6rem 1.5rem',
-                                    fontSize: '0.75rem',
+                                    fontSize: 'clamp(1.75rem, 3vw, 2.25rem)',
                                     fontWeight: 700,
-                                    textTransform: 'uppercase',
-                                    letterSpacing: '0.08em',
-                                    borderRadius: '6px',
-                                    color: activeTab === tab.id ? '#ffffff' : '#6b6b68',
-                                    backgroundColor: activeTab === tab.id ? '#1a1a1a' : 'transparent',
-                                    boxShadow: activeTab === tab.id ? '0 4px 12px rgba(0,0,0,0.1)' : 'none',
-                                    border: activeTab === tab.id ? '1px solid #1a1a1a' : '1px solid transparent',
-                                    transition: 'all 200ms ease-out',
+                                    letterSpacing: '-0.02em',
+                                    color: '#0f0f0e',
+                                    marginBottom: '0.5rem',
                                 }}
                             >
-                                {tab.label}
-                            </button>
-                        ))}
-                    </div>
-
-                    {/* Filter bar */}
-                    <div style={{ marginBottom: '1.5rem' }}>
-                        {/* Toggle button */}
-                        <div className="flex items-center gap-3 mb-3">
-                            <button
-                                onClick={() => setFiltersOpen(v => !v)}
-                                style={{
-                                    display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
-                                    padding: '0.5rem 1rem', fontSize: '0.8rem', fontWeight: 600,
-                                    border: hasActiveFilters ? '1px solid #0050e6' : '1px solid #e8e8e4',
-                                    borderRadius: '6px', cursor: 'pointer', transition: 'all 150ms',
-                                    backgroundColor: hasActiveFilters ? '#eff4ff' : '#fff',
-                                    color: hasActiveFilters ? '#0050e6' : '#6b6b68',
-                                }}
-                            >
-                                <Filter size={14} />
-                                {t('listings.filters', language) || 'Filtre'}
-                                {hasActiveFilters && (
-                                    <span style={{ background: '#0050e6', color: '#fff', borderRadius: '999px', fontSize: '0.65rem', padding: '0 5px', lineHeight: '16px', fontWeight: 700 }}>
-                                        {[searchText, filterLocation, filterPrice, filterIndustry].filter(Boolean).length}
-                                    </span>
-                                )}
-                            </button>
-                            {hasActiveFilters && (
-                                <button onClick={clearFilters} style={{ fontSize: '0.75rem', color: '#6b6b68', cursor: 'pointer', textDecoration: 'underline', background: 'none', border: 'none' }}>
-                                    {t('listings.clearFilters', language) || 'Șterge filtre'}
-                                </button>
-                            )}
+                                {t('listings.exploreOpportunities', language)}
+                            </h2>
+                            <p style={{ color: '#6b6b68', fontSize: '0.875rem' }}>
+                                {loading
+                                    ? t('listings.loadingOpportunities', language)
+                                    : `${filteredListings.length} ${t('listings.foundOpportunities', language)}`
+                                }
+                            </p>
                         </div>
 
-                        {/* Filter panel */}
-                        {filtersOpen && (
-                            <div style={{
-                                display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.75rem',
-                                padding: '1rem', background: '#f9f9f7', border: '1px solid #e8e8e4', borderRadius: '8px',
-                            }}>
-                                {/* Search */}
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                                    <label style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#6b6b68' }}>
-                                        {t('listings.filterSearch', language) || 'Caută'}
-                                    </label>
-                                    <input
-                                        type="text" value={searchText} onChange={e => setSearchText(e.target.value)}
-                                        placeholder="ex: IT company, FD SRL…"
-                                        style={{ padding: '0.5rem 0.75rem', border: '1px solid #e8e8e4', borderRadius: '6px', fontSize: '0.85rem', background: '#fff', color: '#0f0f0e', outline: 'none' }}
-                                    />
-                                </div>
+                        {/* Tabs — centered */}
+                        <div
+                            className="flex flex-wrap gap-1 mb-8 p-1.5"
+                            style={{
+                                backgroundColor: '#f8f8f6',
+                                border: '1px solid #e0e0db',
+                                borderRadius: '8px',
+                                display: 'inline-flex',
+                                boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.02)',
+                            }}
+                        >
+                            {tabs.map((tab) => (
+                                <button
+                                    key={tab.id}
+                                    onClick={() => setActiveTab(tab.id as any)}
+                                    className="transition-all hover:text-[#0f0f0e]"
+                                    style={{
+                                        padding: '0.6rem 1.5rem',
+                                        fontSize: '0.75rem',
+                                        fontWeight: 700,
+                                        textTransform: 'uppercase',
+                                        letterSpacing: '0.08em',
+                                        borderRadius: '6px',
+                                        color: activeTab === tab.id ? '#ffffff' : '#6b6b68',
+                                        backgroundColor: activeTab === tab.id ? '#1a1a1a' : 'transparent',
+                                        boxShadow: activeTab === tab.id ? '0 4px 12px rgba(0,0,0,0.1)' : 'none',
+                                        border: activeTab === tab.id ? '1px solid #1a1a1a' : '1px solid transparent',
+                                        transition: 'all 200ms ease-out',
+                                    }}
+                                >
+                                    {tab.label}
+                                </button>
+                            ))}
+                        </div>
 
-                                {/* Location */}
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                                    <label style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#6b6b68' }}>
-                                        {t('listings.filterLocation', language) || 'Locație'}
-                                    </label>
-                                    <select value={filterLocation} onChange={e => setFilterLocation(e.target.value)}
-                                        style={{ padding: '0.5rem 0.75rem', border: '1px solid #e8e8e4', borderRadius: '6px', fontSize: '0.85rem', background: '#fff', color: '#0f0f0e', outline: 'none' }}>
-                                        <option value="">{language === 'ro' ? '-- Orice țară --' : '-- Any country --'}</option>
-                                        {countryKeys.map(key => (
-                                            <option key={key} value={key}>{t(`countriesList.${key}`, language)}</option>
-                                        ))}
-                                    </select>
-                                </div>
-
-                                {/* Price range */}
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                                    <label style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#6b6b68' }}>
-                                        {t('listings.filterPrice', language) || 'Preț'}
-                                    </label>
-                                    <select value={filterPrice} onChange={e => setFilterPrice(e.target.value)}
-                                        style={{ padding: '0.5rem 0.75rem', border: '1px solid #e8e8e4', borderRadius: '6px', fontSize: '0.85rem', background: '#fff', color: '#0f0f0e', outline: 'none' }}>
-                                        <option value="">-- Orice preț --</option>
-                                        <option value="under100k">Sub 100.000 €</option>
-                                        <option value="100k-500k">100.000 – 500.000 €</option>
-                                        <option value="500k-1m">500.000 – 1.000.000 €</option>
-                                        <option value="1m-5m">1M – 5M €</option>
-                                        <option value="over5m">Peste 5M €</option>
-                                    </select>
-                                </div>
-
-                                {/* Industry */}
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                                    <label style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#6b6b68' }}>
-                                        {t('listings.filterIndustry', language) || 'Industrie'}
-                                    </label>
-                                    <select value={filterIndustry} onChange={e => setFilterIndustry(e.target.value)}
-                                        style={{ padding: '0.5rem 0.75rem', border: '1px solid #e8e8e4', borderRadius: '6px', fontSize: '0.85rem', background: '#fff', color: '#0f0f0e', outline: 'none' }}>
-                                        <option value="">{language === 'ro' ? '-- Orice industrie --' : '-- Any industry --'}</option>
-                                        {industryKeys.map(key => (
-                                            <option key={key} value={key}>{t(`industries.${key}`, language)}</option>
-                                        ))}
-                                    </select>
-                                </div>
+                        {/* Filter bar — centered */}
+                        <div style={{ marginBottom: '1.5rem', width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                            {/* Toggle button */}
+                            <div className="flex items-center justify-center gap-3 mb-3">
+                                <button
+                                    onClick={() => setFiltersOpen(v => !v)}
+                                    style={{
+                                        display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
+                                        padding: '0.5rem 1rem', fontSize: '0.8rem', fontWeight: 600,
+                                        border: hasActiveFilters ? '1px solid #0050e6' : '1px solid #e8e8e4',
+                                        borderRadius: '6px', cursor: 'pointer', transition: 'all 150ms',
+                                        backgroundColor: hasActiveFilters ? '#eff4ff' : '#fff',
+                                        color: hasActiveFilters ? '#0050e6' : '#6b6b68',
+                                    }}
+                                >
+                                    <Filter size={14} />
+                                    {t('listings.filters', language) || 'Filtre'}
+                                    {hasActiveFilters && (
+                                        <span style={{ background: '#0050e6', color: '#fff', borderRadius: '999px', fontSize: '0.65rem', padding: '0 5px', lineHeight: '16px', fontWeight: 700 }}>
+                                            {[searchText, filterLocation, filterPrice, filterIndustry].filter(Boolean).length}
+                                        </span>
+                                    )}
+                                </button>
+                                {hasActiveFilters && (
+                                    <button onClick={clearFilters} style={{ fontSize: '0.75rem', color: '#6b6b68', cursor: 'pointer', textDecoration: 'underline', background: 'none', border: 'none' }}>
+                                        {t('listings.clearFilters', language) || 'Șterge filtre'}
+                                    </button>
+                                )}
                             </div>
-                        )}
+
+                            {/* Filter panel */}
+                            {filtersOpen && (
+                                <div style={{
+                                    display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.75rem',
+                                    padding: '1rem', background: '#f9f9f7', border: '1px solid #e8e8e4', borderRadius: '8px',
+                                    width: '100%',
+                                }}>
+                                    {/* Search */}
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                        <label style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#6b6b68' }}>
+                                            {t('listings.filterSearch', language) || 'Caută'}
+                                        </label>
+                                        <input
+                                            type="text" value={searchText} onChange={e => setSearchText(e.target.value)}
+                                            placeholder="ex: IT company, FD SRL…"
+                                            style={{ padding: '0.5rem 0.75rem', border: '1px solid #e8e8e4', borderRadius: '6px', fontSize: '0.85rem', background: '#fff', color: '#0f0f0e', outline: 'none' }}
+                                        />
+                                    </div>
+
+                                    {/* Location */}
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                        <label style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#6b6b68' }}>
+                                            {t('listings.filterLocation', language) || 'Locație'}
+                                        </label>
+                                        <select value={filterLocation} onChange={e => setFilterLocation(e.target.value)}
+                                            style={{ padding: '0.5rem 0.75rem', border: '1px solid #e8e8e4', borderRadius: '6px', fontSize: '0.85rem', background: '#fff', color: '#0f0f0e', outline: 'none' }}>
+                                            <option value="">{language === 'ro' ? '-- Orice țară --' : '-- Any country --'}</option>
+                                            {countryKeys.map(key => (
+                                                <option key={key} value={key}>{t(`countriesList.${key}`, language)}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+
+                                    {/* Price range */}
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                        <label style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#6b6b68' }}>
+                                            {t('listings.filterPrice', language) || 'Preț'}
+                                        </label>
+                                        <select value={filterPrice} onChange={e => setFilterPrice(e.target.value)}
+                                            style={{ padding: '0.5rem 0.75rem', border: '1px solid #e8e8e4', borderRadius: '6px', fontSize: '0.85rem', background: '#fff', color: '#0f0f0e', outline: 'none' }}>
+                                            <option value="">-- Orice preț --</option>
+                                            <option value="under100k">Sub 100.000 €</option>
+                                            <option value="100k-500k">100.000 – 500.000 €</option>
+                                            <option value="500k-1m">500.000 – 1.000.000 €</option>
+                                            <option value="1m-5m">1M – 5M €</option>
+                                            <option value="over5m">Peste 5M €</option>
+                                        </select>
+                                    </div>
+
+                                    {/* Industry */}
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                        <label style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#6b6b68' }}>
+                                            {t('listings.filterIndustry', language) || 'Industrie'}
+                                        </label>
+                                        <select value={filterIndustry} onChange={e => setFilterIndustry(e.target.value)}
+                                            style={{ padding: '0.5rem 0.75rem', border: '1px solid #e8e8e4', borderRadius: '6px', fontSize: '0.85rem', background: '#fff', color: '#0f0f0e', outline: 'none' }}>
+                                            <option value="">{language === 'ro' ? '-- Orice industrie --' : '-- Any industry --'}</option>
+                                            {industryKeys.map(key => (
+                                                <option key={key} value={key}>{t(`industries.${key}`, language)}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
                     </div>
 
                     {/* Listings table + per-tab info section */}
