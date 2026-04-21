@@ -63,6 +63,13 @@ export default function RegisterPage() {
                 console.error('Failed to send welcome email:', err)
             }
 
+            // Google Ads sign_up conversion
+            if (typeof window !== 'undefined' && typeof (window as any).gtag === 'function') {
+                (window as any).gtag('event', 'sign_up', {
+                    send_to: 'AW-18107234724',
+                    method: 'email',
+                })
+            }
             setIsRegistered(true)
             setLoading(false)
         }

@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense } from 'react'
+import { Suspense, useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
@@ -12,6 +12,19 @@ function SuccessContent() {
     const searchParams = useSearchParams()
     const packageId = searchParams.get('packageId')
     const { language } = useLanguage()
+
+    useEffect(() => {
+        if (typeof window !== 'undefined' && typeof (window as any).gtag === 'function') {
+            // Standard Google Ads purchase conversion
+            // TODO: Replace PURCHASE_CONVERSION_LABEL with the label from Google Ads
+            // (Google Ads → Goals → Conversions → [your conversion] → Tag setup → Conversion label)
+            (window as any).gtag('event', 'conversion', {
+                send_to: 'AW-18107234724/AEYKCPXAm6AcEKTzmbpD',
+                currency: 'EUR',
+                transaction_id: packageId ?? new Date().getTime().toString(),
+            })
+        }
+    }, [packageId])
 
     return (
         <div className="bg-white rounded-3xl p-12 shadow-2xl border border-[#e8e8e4] text-center">

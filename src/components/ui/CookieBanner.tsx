@@ -27,13 +27,26 @@ export default function CookieBanner() {
         }
     }, [])
 
+    const updateGtagConsent = (granted: boolean) => {
+        if (typeof window !== 'undefined' && typeof (window as any).gtag === 'function') {
+            (window as any).gtag('consent', 'update', {
+                ad_storage: granted ? 'granted' : 'denied',
+                ad_user_data: granted ? 'granted' : 'denied',
+                ad_personalization: granted ? 'granted' : 'denied',
+                analytics_storage: granted ? 'granted' : 'denied',
+            })
+        }
+    }
+
     const handleAccept = () => {
         localStorage.setItem('cookie-consent', 'accepted')
+        updateGtagConsent(true)
         setIsVisible(false)
     }
 
     const handleDecline = () => {
         localStorage.setItem('cookie-consent', 'declined')
+        updateGtagConsent(false)
         setIsVisible(false)
     }
 

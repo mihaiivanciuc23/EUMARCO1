@@ -40,6 +40,18 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Consent Mode v2 defaults — must run before gtag.js loads */}
+        <script dangerouslySetInnerHTML={{ __html: `
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('consent', 'default', {
+            ad_storage: 'denied',
+            ad_user_data: 'denied',
+            ad_personalization: 'denied',
+            analytics_storage: 'denied',
+            wait_for_update: 500
+          });
+        `}} />
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-W4LZ43BLLJ"
           strategy="afterInteractive"
@@ -49,8 +61,19 @@ export default function RootLayout({
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
-
             gtag('config', 'G-W4LZ43BLLJ');
+            gtag('config', 'AW-18107234724');
+
+            // Restore consent from user's previous choice
+            var _prevConsent = localStorage.getItem('cookie-consent');
+            if (_prevConsent === 'accepted') {
+              gtag('consent', 'update', {
+                ad_storage: 'granted',
+                ad_user_data: 'granted',
+                ad_personalization: 'granted',
+                analytics_storage: 'granted'
+              });
+            }
           `}
         </Script>
       </head>
