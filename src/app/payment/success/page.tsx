@@ -8,6 +8,17 @@ import { CheckCircle, Package, Loader2 } from 'lucide-react'
 import { useLanguage } from '@/components/LanguageProvider'
 import { t } from '@/lib/translations'
 
+const PACKAGE_PRICES: Record<string, number> = {
+    'seller-premium': 450,
+    'seller-pro': 250,
+    'seller-standard': 100,
+    'buyer-premium': 500,
+    'buyer-pro': 300,
+    'buyer-standard': 150,
+    'franchise-premium': 3600,
+    'franchise-standard': 1050,
+}
+
 function SuccessContent() {
     const searchParams = useSearchParams()
     const packageId = searchParams.get('packageId')
@@ -15,11 +26,10 @@ function SuccessContent() {
 
     useEffect(() => {
         if (typeof window !== 'undefined' && typeof (window as any).gtag === 'function') {
-            // Standard Google Ads purchase conversion
-            // TODO: Replace PURCHASE_CONVERSION_LABEL with the label from Google Ads
-            // (Google Ads → Goals → Conversions → [your conversion] → Tag setup → Conversion label)
-            (window as any).gtag('event', 'conversion', {
+            const value = packageId ? (PACKAGE_PRICES[packageId] ?? 0) : 0
+            ;(window as any).gtag('event', 'conversion', {
                 send_to: 'AW-18107234724/AEYKCPXAm6AcEKTzmbpD',
+                value,
                 currency: 'EUR',
                 transaction_id: packageId ?? new Date().getTime().toString(),
             })

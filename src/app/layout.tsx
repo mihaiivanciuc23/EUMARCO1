@@ -49,8 +49,20 @@ export default function RootLayout({
             ad_user_data: 'denied',
             ad_personalization: 'denied',
             analytics_storage: 'denied',
-            wait_for_update: 500
+            wait_for_update: 2000
           });
+          // Restore consent synchronously before gtag.js loads — avoids race condition
+          try {
+            var _prevConsent = localStorage.getItem('cookie-consent');
+            if (_prevConsent === 'accepted') {
+              gtag('consent', 'update', {
+                ad_storage: 'granted',
+                ad_user_data: 'granted',
+                ad_personalization: 'granted',
+                analytics_storage: 'granted'
+              });
+            }
+          } catch(e) {}
         `}} />
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-W4LZ43BLLJ"
@@ -64,16 +76,7 @@ export default function RootLayout({
             gtag('config', 'G-W4LZ43BLLJ');
             gtag('config', 'AW-18107234724');
 
-            // Restore consent from user's previous choice
-            var _prevConsent = localStorage.getItem('cookie-consent');
-            if (_prevConsent === 'accepted') {
-              gtag('consent', 'update', {
-                ad_storage: 'granted',
-                ad_user_data: 'granted',
-                ad_personalization: 'granted',
-                analytics_storage: 'granted'
-              });
-            }
+            // Consent already restored in inline head script; this is a no-op kept for safety
           `}
         </Script>
       </head>
