@@ -74,9 +74,11 @@ export default function RootLayout({
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
             gtag('config', 'G-W4LZ43BLLJ');
-            gtag('config', 'AW-18107234724');
-
-            // Consent already restored in inline head script; this is a no-op kept for safety
+            gtag('config', 'AW-18107234724', {
+              allow_enhanced_conversions: true,
+              conversion_linker: true
+            });
+            gtag('set', 'linker', { accept_incoming: true });
           `}
         </Script>
       </head>
