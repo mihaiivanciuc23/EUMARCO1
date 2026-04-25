@@ -75,17 +75,27 @@ function DashboardListingsContent() {
         if (action === 'new-listing' && user && !isAddModalOpen) {
             // Check if user has seller or buyer access to set default category
             async function setInitialCategory() {
-                const { data: subs } = await supabase
-                    .from('subscriptions').select('package_id')
-                    .eq('user_id', user?.id).eq('status', 'active')
-                
-                const hasSeller = subs?.some(s => s.package_id.includes('seller') || s.package_id.includes('franchise'))
-                const hasBuyer = subs?.some(s => s.package_id.includes('buyer'))
-                
-                if (hasSeller) setModalCategory('companies')
-                else if (hasBuyer) setModalCategory('investors')
-                
-                setIsAddModalOpen(true)
+                let retryCount = 0
+                const maxRetries = 5
+
+                const check = async () => {
+                    const { data: subs } = await supabase
+                        .from('subscriptions').select('package_id')
+                        .eq('user_id', user?.id).eq('status', 'active')
+
+                    const hasSeller = subs?.some(s => s.package_id.includes('seller') || s.package_id.includes('franchise'))
+                    const hasBuyer = subs?.some(s => s.package_id.includes('buyer'))
+
+                    if (hasSeller || hasBuyer || retryCount >= maxRetries) {
+                        if (hasSeller) setModalCategory('companies')
+                        else if (hasBuyer) setModalCategory('investors')
+                        setIsAddModalOpen(true)
+                    } else {
+                        retryCount++
+                        setTimeout(check, 1000)
+                    }
+                }
+                check()
             }
             setInitialCategory()
         }

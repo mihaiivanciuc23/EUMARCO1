@@ -7,6 +7,7 @@ import { t } from '@/lib/translations'
 import { User, Mail, Phone, Save, Loader2, Settings, ShieldCheck, ArrowRight } from 'lucide-react'
 import { motion } from 'framer-motion'
 import SubscriptionDetails from '@/components/dashboard/SubscriptionDetails'
+import UserListings from '@/components/account/UserListings'
 
 export default function AccountPage() {
     const { language } = useLanguage()
@@ -191,6 +192,18 @@ export default function AccountPage() {
                                 </form>
                             </div>
                         </div>
+
+                        {/* My Listings Section */}
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.05, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                            className="lg:col-span-12"
+                        >
+                            <div className="bg-white border border-[#e8e8e4] rounded-lg p-8 md:p-12 shadow-[0_16px_40px_rgba(0,0,0,0.03)] hover:border-[#d0d0cc] transition-colors">
+                                <UserListings />
+                            </div>
+                        </motion.div>
 
                         {/* Subscription Info - Matching Card */}
                         <motion.div
