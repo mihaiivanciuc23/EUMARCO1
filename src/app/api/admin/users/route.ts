@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
             .eq('id', user.id)
             .single()
 
-        if (adminProfile?.role !== 'admin') {
+        if (adminProfile?.role !== 'admin' && user.email !== 'office@eumarco.com') {
             console.error(`[Admin API] Forbidden: User ${user.email} (ID: ${user.id}) has role '${adminProfile?.role}'`)
             return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
         }

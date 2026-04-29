@@ -3106,6 +3106,32 @@ export const translations = {
         range6: { en: '> €5M', de: '> 5 Mio. €', it: '> €5M', ro: '> 5M €', es: '> 5M €', pt: '> 5M €', fr: '> 5M €' },
     },
 
+    addListingModal: {
+        editListing: { en: 'Edit Listing', ro: 'Editează Anunțul', de: 'Eintrag bearbeiten', it: 'Modifica annuncio', es: 'Editar anuncio', pt: 'Editar listagem', fr: 'Modifier l\'annonce' },
+        limitReachedTitle: { en: 'Listing Limit Reached', ro: 'Limită de anunțuri atinsă', de: 'Anzeigenlimit erreicht', it: 'Limite annunci raggiunto', es: 'Límite de anuncios alcanzado', pt: 'Limite de anúncios atingido', fr: 'Limite d\'annonces atteinte' },
+        limitDesc1: { en: 'Your current package allows a maximum of ', ro: 'Pachetul tău curent permite maximum ', de: 'Ihr aktuelles Paket erlaubt maximal ', it: 'Il tuo pacchetto attuale consente un massimo di ', es: 'Su paquete actual permite un máximo de ', pt: 'O seu pacote atual permite um máximo de ', fr: 'Votre forfait actuel permet un maximum de ' },
+        limitDesc2: { en: ' active listings. You currently have ', ro: ' anunțuri active. În prezent ai ', de: ' aktive Anzeigen. Sie haben derzeit ', it: ' annunci attivi. Attualmente hai ', es: ' anuncios activos. Actualmente tienes ', pt: ' anúncios ativos. Você tem atualmente ', fr: ' annonces actives. Vous avez actuellement ' },
+        limitDesc3: { en: ' active listings.', ro: ' anunțuri active.', de: ' aktive Anzeigen.', it: ' annunci attivi.', es: ' anuncios activos.', pt: ' anúncios ativos.', fr: ' annonces actives.' },
+        upgradePackage: { en: 'Upgrade Package', ro: 'Upgrade Pachet', de: 'Paket upgraden', it: 'Aggiorna pacchetto', es: 'Actualizar paquete', pt: 'Atualizar pacote', fr: 'Mettre à niveau le forfait' },
+        labelTitle: { en: 'Title', ro: 'Titlu', de: 'Titel', it: 'Titolo', es: 'Título', pt: 'Título', fr: 'Titre' },
+        labelIndustry: { en: 'Industry', ro: 'Industrie', de: 'Branche', it: 'Industria', es: 'Industria', pt: 'Indústria', fr: 'Industrie' },
+        investmentAmount: { en: 'Investment Amount', ro: 'Suma de investiție', de: 'Investitionsbetrag', it: 'Importo dell\'investimento', es: 'Monto de inversión', pt: 'Valor do investimento', fr: 'Montant de l\'investissement' },
+        locationCityCountry: { en: 'Location (City, Country)', ro: 'Locație (Oraș, Țară)', de: 'Standort (Stadt, Land)', it: 'Luogo (Città, Paese)', es: 'Ubicación (Ciudad, País)', pt: 'Localização (Cidade, País)', fr: 'Emplacement (Ville, Pays)' },
+        cityPlaceholder: { en: 'City', ro: 'Oraș', de: 'Stadt', it: 'Città', es: 'Ciudad', pt: 'Cidade', fr: 'Ville' },
+        investorDescription: { en: 'Investor Profile Description', ro: 'Descrierea Profilului de Investitor', de: 'Beschreibung des Anlegerprofils', it: 'Descrizione del profilo investitore', es: 'Descripción del perfil de inversor', pt: 'Descrição do perfil de investidor', fr: 'Description du profil investisseur' },
+        verificationAgreement: { en: 'I agree to the verification of the company data.', ro: 'Sunt de acord cu verificarea datelor companiei.', de: 'Ich stimme der Überprüfung der Unternehmensdaten zu.', it: 'Accetto la verifica dei dati aziendali.', es: 'Acepto la verificación de los datos de la empresa.', pt: 'Concordo com a verificação dos dados da empresa.', fr: 'J\'accepte la vérification des données de l\'entreprise.' },
+        targetYearsActive: { en: 'Target Years in Business', ro: 'Ani de activitate vizați', de: 'Ziel: Jahre im Geschäft', it: 'Anni di attività target', es: 'Años de actividad objetivo', pt: 'Anos de atividade alvo', fr: 'Années d\'activité cibles' },
+        targetEmployees: { en: 'Target Employees', ro: 'Număr angajați vizat', de: 'Ziel-Mitarbeiter', it: 'Dipendenti target', es: 'Empleados objetivo', pt: 'Funcionários alvo', fr: 'Employés cibles' },
+        targetRevenue: { en: 'Target Revenue', ro: 'Cifră de afaceri vizată', de: 'Zielumsatz', it: 'Fatturato target', es: 'Ingresos objetivo', pt: 'Receita alvo', fr: 'Chiffre d\'affaires cible' },
+        targetEbitda: { en: 'Target EBITDA', ro: 'EBITDA vizat', de: 'Ziel-EBITDA', it: 'EBITDA target', es: 'EBITDA objetivo', pt: 'EBITDA alvo', fr: 'EBITDA cible' },
+        photos: { en: 'Photos', ro: 'Fotografii', de: 'Fotos', it: 'Foto', es: 'Fotos', pt: 'Fotos', fr: 'Photos' },
+        photoUploaded: { en: 'Photo Uploaded', ro: 'Fotografie încărcată', de: 'Foto hochgeladen', it: 'Foto caricata', es: 'Foto subida', pt: 'Foto enviada', fr: 'Photo téléchargée' },
+        uploadMainPhoto: { en: 'Upload Main Photo', ro: 'Încărcați fotografia principală', de: 'Hauptfoto hochladen', it: 'Carica foto principale', es: 'Subir foto principal', pt: 'Carregar foto principal', fr: 'Télécharger la photo principale' },
+        gallery: { en: 'Gallery', ro: 'Galerie', de: 'Galerie', it: 'Galleria', es: 'Galería', pt: 'Galeria', fr: 'Galerie' },
+        verificationDocsLabel: { en: 'Verification Documents', ro: 'Documente de verificare', de: 'Verifizierungsdokumente', it: 'Documenti di verifica', es: 'Documentos de verificación', pt: 'Documentos de verificação', fr: 'Documents de vérification' },
+        verificationDocsHelper: { en: 'Upload documents to verify your business.', ro: 'Încărcați documente pentru a vă verifica afacerea.', de: 'Laden Sie Dokumente hoch, um Ihr Unternehmen zu verifizieren.', it: 'Carica documenti per verificare la tua attività.', es: 'Sube documentos para verificar tu negocio.', pt: 'Faça upload de documentos para verificar o seu negócio.', fr: 'Téléchargez des documents pour vérifier votre entreprise.' },
+        save: { en: 'Save', ro: 'Salvează', de: 'Speichern', it: 'Salva', es: 'Guardar', pt: 'Salvar', fr: 'Enregistrer' },
+    }
 };
 
 export function t(key: string, lang: Language): string {
