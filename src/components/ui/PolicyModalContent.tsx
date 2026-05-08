@@ -18,7 +18,7 @@ export default function PolicyModalContent() {
                         400118 Cluj-Napoca<br/>
                         România<br/>
                         Reprezentant: Andrei Muntean<br/>
-                        Email: contact@eumarco.com
+                        Email: office@eumarco.com
                     </div>
 
                     <h3 className="text-base font-semibold text-[#0f0f0e] mt-4 mb-2">2. Ce date colectăm</h3>
@@ -81,7 +81,7 @@ export default function PolicyModalContent() {
                         <li>portabilitatea datelor</li>
                         <li>opoziție</li>
                     </ul>
-                    <p className="mt-2">Pentru exercitarea acestor drepturi ne puteți contacta la: <a href="mailto:contact@eumarco.com" className="text-blue-600 hover:underline">contact@eumarco.com</a></p>
+                    <p className="mt-2">Pentru exercitarea acestor drepturi ne puteți contacta la: <a href="mailto:office@eumarco.com" className="text-blue-600 hover:underline">office@eumarco.com</a></p>
 
                     <h3 className="text-base font-semibold text-[#0f0f0e] mt-4 mb-2">8. Securitatea datelor</h3>
                     <p>Luăm măsuri tehnice și organizatorice pentru a proteja datele împotriva accesului neautorizat.</p>
@@ -350,7 +350,7 @@ export default function PolicyModalContent() {
                     400118 Cluj-Napoca<br/>
                     Romania<br/>
                     Representative: Andrei Muntean<br/>
-                    Email: contact@eumarco.com
+                    Email: office@eumarco.com
                 </div>
 
                 <h3 className="text-base font-semibold text-[#0f0f0e] mt-4 mb-2">2. What data we collect</h3>
@@ -413,7 +413,7 @@ export default function PolicyModalContent() {
                     <li>data portability</li>
                     <li>objection</li>
                 </ul>
-                <p className="mt-2">To exercise these rights, you can contact us at: <a href="mailto:contact@eumarco.com" className="text-blue-600 hover:underline">contact@eumarco.com</a></p>
+                <p className="mt-2">To exercise these rights, you can contact us at: <a href="mailto:office@eumarco.com" className="text-blue-600 hover:underline">office@eumarco.com</a></p>
 
                 <h3 className="text-base font-semibold text-[#0f0f0e] mt-4 mb-2">8. Data security</h3>
                 <p>We take technical and organizational measures to protect data against unauthorized access.</p>

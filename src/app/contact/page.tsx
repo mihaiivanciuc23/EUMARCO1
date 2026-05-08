@@ -41,9 +41,9 @@ export default function ContactPage() {
 
     const contactItems = [
         { href: 'mailto:office@eumarco.com', icon: Mail, label: t('contact.email', language), value: 'office@eumarco.com', color: '#0050e6' },
-        { href: 'tel:+491625914470', icon: Phone, label: t('contact.phone', language), value: '+49 162 5914470', color: '#1a8a5a' },
+        { href: 'tel:+4917656169534', icon: Phone, label: t('contact.phone', language), value: '+49 176 56169534', color: '#1a8a5a' },
         { href: undefined, icon: MapPin, label: t('contact.location', language), value: 'Europe-wide', color: '#6b6b68' },
-        { href: `https://wa.me/4915562592212?text=${encodeURIComponent(t('whatsapp.greeting', language))}`, icon: MessageCircle, label: 'WhatsApp', value: '+49 15562 592212', color: '#1a8a5a', external: true },
+        { href: `https://wa.me/4917656169534?text=${encodeURIComponent(t('whatsapp.greeting', language))}`, icon: MessageCircle, label: 'WhatsApp', value: '+49 176 56169534', color: '#1a8a5a', external: true },
     ]
 
     const inputStyle: React.CSSProperties = {
@@ -213,7 +213,7 @@ export default function ContactPage() {
                                     <input
                                         type="tel" name="phone" value={formData.phone}
                                         onChange={handleChange} required
-                                        style={inputStyle} placeholder="+49 162 5914470"
+                                        style={inputStyle} placeholder="+49 176 56169534"
                                         onFocus={e => (e.currentTarget.style.borderColor = '#0050e6')}
                                         onBlur={e => (e.currentTarget.style.borderColor = '#e8e8e4')}
                                     />

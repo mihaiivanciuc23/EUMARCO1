@@ -133,7 +133,7 @@ export default function CinematicHero() {
                         </Link>
 
                         <a
-                            href={`https://wa.me/4915562592212?text=${encodeURIComponent(t('whatsapp.greeting', language))}`}
+                            href={`https://wa.me/4917656169534?text=${encodeURIComponent(t('whatsapp.greeting', language))}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="btn btn-outline group"

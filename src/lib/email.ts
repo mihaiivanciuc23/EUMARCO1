@@ -188,7 +188,7 @@ export async function sendPaymentConfirmationEmail(
               <p>Your package is now active and ready to use!</p>
                 <p>If you have any questions about your purchase, please don't hesitate to contact our support team.</p>
               <p>Email: <a href="mailto:office@eumarco.com" style="color: #4a5fd9;">office@eumarco.com</a></p>
-              <p>Phone: <a href="tel:+4915562592212" style="color: #4a5fd9;">+49 15562 592212</a></p>
+              <p>Phone: <a href="tel:+4917656169534" style="color: #4a5fd9;">+49 176 56169534</a></p>
               <p>Best regards,<br><strong>The Eumarco Team</strong></p>
             </div>
             <div class="footer">
@@ -222,7 +222,7 @@ export async function sendListingPublishedEmail(email: string, listingTitle: str
         <p>Best regards,<br><strong>The Eumarco Team</strong></p>
         <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
         <p style="font-size: 12px; color: #666;">
-          Contact us: <a href="mailto:office@eumarco.com">office@eumarco.com</a> | <a href="tel:+4915562592212">+49 15562 592212</a>
+          Contact us: <a href="mailto:office@eumarco.com">office@eumarco.com</a> | <a href="tel:+4917656169534">+49 176 56169534</a>
         </p>
       `
     })
@@ -246,7 +246,7 @@ export async function sendListingPendingEmail(email: string, listingTitle: strin
         <p>Best regards,<br><strong>The Eumarco Team</strong></p>
         <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
         <p style="font-size: 12px; color: #666;">
-          Contact us: <a href="mailto:office@eumarco.com">office@eumarco.com</a> | <a href="tel:+4915562592212">+49 15562 592212</a>
+          Contact us: <a href="mailto:office@eumarco.com">office@eumarco.com</a> | <a href="tel:+4917656169534">+49 176 56169534</a>
         </p>
       `
     })
@@ -269,7 +269,7 @@ export async function sendNewListingAlertEmail(email: string, listingTitle: stri
         <p>The Eumarco Team</p>
          <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
         <p style="font-size: 12px; color: #666;">
-          Contact us: <a href="mailto:office@eumarco.com">office@eumarco.com</a> | <a href="tel:+4915562592212">+49 15562 592212</a>
+          Contact us: <a href="mailto:office@eumarco.com">office@eumarco.com</a> | <a href="tel:+4917656169534">+49 176 56169534</a>
         </p>
       `
     })
@@ -293,7 +293,7 @@ export async function sendMessageReceivedEmail(email: string, senderName: string
         <p>The Eumarco Team</p>
          <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
         <p style="font-size: 12px; color: #666;">
-          Contact us: <a href="mailto:office@eumarco.com">office@eumarco.com</a> | <a href="tel:+4915562592212">+49 15562 592212</a>
+          Contact us: <a href="mailto:office@eumarco.com">office@eumarco.com</a> | <a href="tel:+4917656169534">+49 176 56169534</a>
         </p>
       `
     })
@@ -317,7 +317,7 @@ export async function sendSubscriptionExpiringEmail(email: string, daysLeft: num
         <p>The Eumarco Team</p>
          <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
         <p style="font-size: 12px; color: #666;">
-          Contact us: <a href="mailto:office@eumarco.com">office@eumarco.com</a> | <a href="tel:+4915562592212">+49 15562 592212</a>
+          Contact us: <a href="mailto:office@eumarco.com">office@eumarco.com</a> | <a href="tel:+4917656169534">+49 176 56169534</a>
         </p>
       `
     })

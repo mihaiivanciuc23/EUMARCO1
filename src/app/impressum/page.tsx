@@ -53,7 +53,7 @@ export default function ImpressumPage() {
                                     <div className="space-y-1">
                                         <p><span className="font-bold text-[#0f0f0e]">E-Mail:</span> office@eumarco.com</p>
                                         <p><span className="font-bold text-[#0f0f0e]">Website:</span> <a href="https://www.eumarco.com" className="text-[#0050e6] hover:underline">www.eumarco.com</a></p>
-                                        <p><span className="font-bold text-[#0f0f0e]">Tel:</span> +49 17656169534</p>
+                                        <p><span className="font-bold text-[#0f0f0e]">Tel:</span> +49 176 56169534</p>
                                     </div>
                                 </section>
 
@@ -138,7 +138,7 @@ export default function ImpressumPage() {
                                     <div className="space-y-1">
                                         <p><span className="font-bold text-[#0f0f0e]">E-mail:</span> office@eumarco.com</p>
                                         <p><span className="font-bold text-[#0f0f0e]">Website:</span> <a href="https://www.eumarco.com" className="text-[#0050e6] hover:underline">www.eumarco.com</a></p>
-                                        <p><span className="font-bold text-[#0f0f0e]">Tel:</span> +49 17656169534</p>
+                                        <p><span className="font-bold text-[#0f0f0e]">Tel:</span> +49 176 56169534</p>
                                     </div>
                                 </section>
 

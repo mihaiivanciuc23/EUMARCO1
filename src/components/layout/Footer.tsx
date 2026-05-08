@@ -93,7 +93,7 @@ export default function Footer() {
                                 {t('footer.question', language)}
                             </p>
                             <a
-                                href={`https://wa.me/4915562592212?text=${encodeURIComponent(t('whatsapp.greeting', language))}`}
+                                href={`https://wa.me/4917656169534?text=${encodeURIComponent(t('whatsapp.greeting', language))}`}
                                 target="_blank" rel="noopener noreferrer"
                                 className="group inline-flex items-center gap-2"
                                 style={{ fontSize: '0.875rem', fontWeight: 600, color: '#fafaf8', transition: 'color 200ms' }}

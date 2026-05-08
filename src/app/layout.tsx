@@ -81,6 +81,32 @@ export default function RootLayout({
             gtag('set', 'linker', { accept_incoming: true });
           `}
         </Script>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Organization",
+              "name": "Eumarco",
+              "url": "https://eumarco.com",
+              "logo": "https://eumarco.com/eumarco-logo.png",
+              "contactPoint": {
+                "@type": "ContactPoint",
+                "telephone": "+49-176-56169534",
+                "contactType": "customer service",
+                "email": "office@eumarco.com",
+                "availableLanguage": ["English", "German", "Romanian"]
+              },
+              "sameAs": [
+                "https://www.facebook.com/profile.php?id=61583309461965",
+                "https://www.linkedin.com/company/110097492/",
+                "https://www.instagram.com/eumarco.co",
+                "https://www.youtube.com/@Andrei.Eumarco",
+                "https://x.com/andrei_eumarco"
+              ]
+            })
+          }}
+        />
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-[#fafaf8] text-[#0f0f0e] selection:bg-accent selection:text-white`}
