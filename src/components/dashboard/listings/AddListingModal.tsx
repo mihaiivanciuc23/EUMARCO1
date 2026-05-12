@@ -112,7 +112,7 @@ export default function AddListingModal({ isOpen, onClose, onSubmit, initialData
                     .from('listings')
                     .select('*', { count: 'exact', head: true })
                     .eq('user_id', user.id)
-                    .eq('category', isInvestorModal ? 'investors' : 'companies')
+                    .in('category', isInvestorModal ? ['investors'] : ['companies', 'franchises', 'Business for Sale', 'Business for sale'])
                     .in('status', ['active', 'pending'])
 
                 setListingLimit(currentLimit)

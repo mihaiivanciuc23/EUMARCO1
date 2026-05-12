@@ -2911,6 +2911,7 @@ export const translations = {
 
     dashboardListings: {
         insertAdPublish: { en: 'Insert Ad / Publish', ro: 'Inserează Anunț / Publică', de: 'Anzeige einfügen / Veröffentlichen', it: 'Inserisci annuncio / Pubblica', es: 'Insertar anuncio / Publicar', pt: 'Inserir anúncio / Publicar', fr: 'Insérer une annonce / Publier' },
+        addFranchise: { en: 'Add Franchise', ro: 'Adaugă Franciză', de: 'Franchise hinzufügen', it: 'Aggiungi Franchising', es: 'Añadir Franquicia', pt: 'Adicionar Franquia', fr: 'Ajouter une Franchise' },
         limitReached: { en: 'Listing limit reached (Max 1).', ro: 'Limită anunțuri atinsă (Max 1).', de: 'Anzeigenlimit erreicht (Max 1).', it: 'Limite annunci raggiunto (max. 1).', es: 'Límite de anuncios alcanzado (Máx. 1).', pt: 'Limite de anúncios atingido (Máx. 1).', fr: 'Limite d\'annonces atteinte (Max 1).' }
     },
 

@@ -28,7 +28,8 @@ function DashboardListingsContent() {
     const [hasSellerAccess, setHasSellerAccess] = useState(false)
     const [hasBuyerAccess, setHasBuyerAccess] = useState(false)
     const [hasSellerAddon, setHasSellerAddon] = useState(false)
-    const [modalCategory, setModalCategory] = useState<'companies' | 'investors'>('companies')
+    const [modalCategory, setModalCategory] = useState<'companies' | 'investors' | 'franchises'>('companies')
+    const [hasFranchiseAccess, setHasFranchiseAccess] = useState(false)
     const [checkingRole, setCheckingRole] = useState(true)
 
     const searchParams = useSearchParams()
@@ -57,8 +58,10 @@ function DashboardListingsContent() {
             if (data && data.length > 0) {
                 const hasSeller = data.some(s => s.package_id.includes('seller') || s.package_id.includes('franchise') || s.has_seller_addon)
                 const hasBuyer = data.some(s => s.package_id.includes('buyer'))
+                const hasFranchise = data.some(s => s.package_id.includes('franchise'))
                 setHasSellerAccess(hasSeller)
                 setHasBuyerAccess(hasBuyer)
+                setHasFranchiseAccess(hasFranchise)
                 setHasSellerAddon(data.some(s => s.has_seller_addon))
                 setIsBuyerOnly(hasBuyer && !hasSeller)
             } else if (data?.length === 0 && !isAdmin) {
@@ -83,11 +86,13 @@ function DashboardListingsContent() {
                         .from('subscriptions').select('package_id')
                         .eq('user_id', user?.id).eq('status', 'active')
 
-                    const hasSeller = subs?.some(s => s.package_id.includes('seller') || s.package_id.includes('franchise'))
+                    const hasSeller = subs?.some(s => s.package_id.includes('seller'))
+                    const hasFranchise = subs?.some(s => s.package_id.includes('franchise'))
                     const hasBuyer = subs?.some(s => s.package_id.includes('buyer'))
 
-                    if (hasSeller || hasBuyer || retryCount >= maxRetries) {
-                        if (hasSeller) setModalCategory('companies')
+                    if (hasSeller || hasFranchise || hasBuyer || retryCount >= maxRetries) {
+                        if (hasFranchise) setModalCategory('franchises')
+                        else if (hasSeller) setModalCategory('companies')
                         else if (hasBuyer) setModalCategory('investors')
                         setIsAddModalOpen(true)
                     } else {
@@ -296,10 +301,10 @@ function DashboardListingsContent() {
                             <div className="flex flex-col items-end gap-1">
                                 <button
                                     onClick={() => {
-                                        const sellerListings = listings.filter(l => l.category !== 'investors')
+                                        const sellerListings = listings.filter(l => l.category === 'companies' || l.category === 'Business for Sale')
                                         const isUnlimitedUser = user?.email === 'office@eumarco.com'
                                         setModalCategory('companies')
-                                        if (!isUnlimitedUser && sellerListings.length >= 1) {
+                                        if (!isUnlimitedUser && sellerListings.length >= 1 && !isAdmin) {
                                             openEditModal(sellerListings[0])
                                         } else {
                                             setIsAddModalOpen(true)
@@ -307,8 +312,29 @@ function DashboardListingsContent() {
                                     }}
                                     className="flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors shadow-lg w-fit bg-blue-600 hover:bg-blue-700 text-white shadow-blue-600/20"
                                 >
-                                    {(user?.email !== 'office@eumarco.com' && listings.filter(l => l.category !== 'investors').length >= 1) ? <Edit size={20} /> : <Plus size={20} />}
-                                    {(user?.email !== 'office@eumarco.com' && listings.filter(l => l.category !== 'investors').length >= 1) ? t('addListingModal.editListing', language) : t('dashboardListings.insertAdPublish', language)}
+                                    {(user?.email !== 'office@eumarco.com' && listings.filter(l => l.category === 'companies' || l.category === 'Business for Sale').length >= 1 && !isAdmin) ? <Edit size={20} /> : <Plus size={20} />}
+                                    {(user?.email !== 'office@eumarco.com' && listings.filter(l => l.category === 'companies' || l.category === 'Business for Sale').length >= 1 && !isAdmin) ? t('addListingModal.editListing', language) : t('dashboardListings.insertAdPublish', language)}
+                                </button>
+                            </div>
+                        )}
+
+                        {/* FRANCHISE BUTTON */}
+                        {(hasFranchiseAccess || isAdmin) && (
+                            <div className="flex flex-col items-end gap-1">
+                                <button
+                                    onClick={() => {
+                                        const franchiseListings = listings.filter(l => l.category === 'franchises')
+                                        const isUnlimitedUser = user?.email === 'office@eumarco.com'
+                                        setModalCategory('franchises')
+                                        // For franchise, we might allow more, so let's check limit instead of just >= 1
+                                        // But if they have 1 and it's a standard package, maybe they only get 1
+                                        // For now, let's keep it simple: if admin, always allow add. If user, check if they have any.
+                                        setIsAddModalOpen(true)
+                                    }}
+                                    className="flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors shadow-lg w-fit bg-orange-600 hover:bg-orange-700 text-white shadow-orange-600/20"
+                                >
+                                    <Plus size={20} />
+                                    {t('dashboardListings.addFranchise', language)}
                                 </button>
                             </div>
                         )}

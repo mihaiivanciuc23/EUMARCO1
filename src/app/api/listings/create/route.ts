@@ -78,7 +78,7 @@ export async function POST(req: Request) {
                 .from('listings')
                 .select('*', { count: 'exact', head: true })
                 .eq('user_id', user.id)
-                .eq('category', isInvestorCategory ? 'investors' : 'companies')
+                .in('category', isInvestorCategory ? ['investors'] : ['companies', 'franchises', 'Business for Sale', 'Business for sale'])
                 .in('status', ['active', 'pending'])
 
             console.log(`[API] Checking limit for user ${user.id} in category ${category}. Count: ${count}`)
